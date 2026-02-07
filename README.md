@@ -1,36 +1,132 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Golden Grace Jewelry Store
 
-## Getting Started
+Production-ready fullstack jewelry e-commerce app built with Next.js App Router.
 
-First, run the development server:
+## Tech stack
+
+- Next.js 14 + TypeScript
+- Tailwind CSS
+- Prisma + PostgreSQL
+- NextAuth (Credentials)
+- Stripe Checkout + Webhooks
+- Resend (verification, reset password, contact)
+- Cloudinary (admin image uploads)
+- next-intl (`en` / `ka`)
+- Zustand (cart)
+
+## Core features
+
+- Luxury storefront UI with localized content
+- Product catalog, category and filter support
+- Product details with quantity selector and auth-gated purchase actions
+- Cart + checkout + Stripe payment flow
+- Account area:
+  - Profile
+  - Addresses
+  - Security (change password)
+  - Payment methods (Stripe setup intent)
+  - Orders
+- Email flows:
+  - 6-digit email verification OTP
+  - Forgot/reset password
+  - Contact form delivery
+- Admin area for products, orders, users, analytics, settings
+
+## Project structure
+
+- `app/` routes and API handlers
+- `components/` UI and feature components
+- `lib/` business logic (auth, mail, stripe, db, validators, etc.)
+- `messages/` i18n JSON files
+- `prisma/` schema and seed
+- `store/` Zustand stores
+
+## Local setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create local env file:
+
+```bash
+cp .env.example .env
+```
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Set environment values in `.env`.
+
+4. Generate Prisma client and push schema:
+
+```bash
+npm run prisma:generate
+npm run prisma:push
+```
+
+5. (Optional) Seed sample data:
+
+```bash
+npm run db:seed
+```
+
+6. Start dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Check `.env.example` for the full list.
 
-## Learn More
+Required in most environments:
 
-To learn more about Next.js, take a look at the following resources:
+- `DATABASE_URL`
+- `NEXTAUTH_SECRET`
+- `NEXTAUTH_URL`
+- `NEXT_PUBLIC_SITE_URL`
+- `RESEND_API_KEY`
+- `RESEND_FROM_EMAIL`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Optional:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `CONTACT_EMAIL`
+- `ADMIN_EMAIL`
 
-## Deploy on Vercel
+## Auth flow notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Registration creates account as unverified.
+- User must verify email with OTP before normal sign-in.
+- Password reset tokens are hashed and expire.
+- Protected account/admin routes require authenticated session.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Useful scripts
+
+- `npm run dev` - start development server
+- `npm run build` - production build
+- `npm run start` - run production server
+- `npm run lint` - lint
+- `npm run prisma:generate` - generate Prisma client
+- `npm run prisma:push` - sync schema to DB
+- `npm run prisma:migrate` - local migration workflow
+- `npm run db:seed` - seed data
+
+## Deployment
+
+See full step-by-step guide in `DEPLOYMENT.md` (GitHub + Vercel + custom domain/Freenom + DNS + production checklist).
+

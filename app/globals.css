@@ -1,26 +1,58 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 38 38% 98%;
+  --foreground: 22 30% 12%;
+  --card: 0 0% 100%;
+  --muted: 25 28% 92%;
+  --border: 26 22% 84%;
+  --primary: 19 58% 46%;
+  --primary-foreground: 30 33% 98%;
+  --success: 140 46% 36%;
+  --warning: 38 92% 52%;
+  --danger: 358 72% 52%;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  --background: 18 22% 10%;
+  --foreground: 25 26% 92%;
+  --card: 20 22% 14%;
+  --muted: 18 14% 18%;
+  --border: 19 12% 30%;
+  --primary: 22 72% 58%;
+  --primary-foreground: 18 22% 10%;
+  --success: 140 40% 48%;
+  --warning: 38 80% 58%;
+  --danger: 358 76% 62%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  @apply border-border;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-background text-foreground antialiased;
+  background-image:
+    radial-gradient(circle at 15% -10%, hsl(var(--primary) / 0.12), transparent 36%),
+    radial-gradient(circle at 85% 0%, hsl(var(--border) / 0.5), transparent 28%);
+  background-attachment: fixed;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(circle at 15% -10%, hsl(var(--primary) / 0.22), transparent 42%),
+    radial-gradient(circle at 85% 0%, hsl(var(--muted) / 0.7), transparent 32%);
+}
+
+a {
+  @apply transition-colors;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  @apply outline-none ring-2 ring-primary/40 ring-offset-2 ring-offset-background;
 }

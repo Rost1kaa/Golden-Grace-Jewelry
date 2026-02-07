@@ -1,65 +1,242 @@
+import {
+  Gem,
+  Gift,
+  Headset,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 
-export default function Home() {
+import { BrandExperienceSection } from "@/components/home/BrandExperienceSection";
+import { ProductCard } from "@/components/product-card";
+import { type AppLocale } from "@/lib/i18n/locales";
+import { createMetadata } from "@/lib/seo";
+import { getCategories, getFeaturedProducts } from "@/lib/storefront";
+
+export async function generateMetadata() {
+  const t = await getTranslations("home");
+  return createMetadata({
+    title: t("title"),
+    description: t("subtitle"),
+    path: "/",
+  });
+}
+
+const categoryIcons: LucideIcon[] = [Gem, Sparkles, Star, Gift];
+
+export default async function HomePage() {
+  const t = await getTranslations("home");
+  const locale = (await getLocale()) as AppLocale;
+
+  const [featuredProducts, categories] = await Promise.all([
+    getFeaturedProducts(locale),
+    getCategories(locale),
+  ]);
+
+  const spotlightProducts = featuredProducts.slice(0, 8);
+  const promoTiles = [
+    {
+      key: "newArrivals",
+      href: "/products?highlight=new",
+      image: featuredProducts[0]?.image ?? "/hero.jpg",
+    },
+    {
+      key: "bestSellers",
+      href: "/products?highlight=best",
+      image: featuredProducts[1]?.image ?? "/hero.jpg",
+    },
+    {
+      key: "giftIdeas",
+      href: "/products?highlight=sale",
+      image: featuredProducts[2]?.image ?? "/hero.jpg",
+    },
+  ] as const;
+
+  const bannerImage = featuredProducts[3]?.image ?? featuredProducts[0]?.image ?? "/hero.jpg";
+
+  const benefits = [
+    { key: "freeShipping", icon: Truck },
+    { key: "easyReturns", icon: RotateCcw },
+    { key: "securePayment", icon: ShieldCheck },
+    { key: "support", icon: Headset },
+  ] as const;
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <div className="space-y-12 sm:space-y-16">
+      <section className="relative min-h-[420px] overflow-hidden rounded-[2rem] sm:min-h-[520px]">
         <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="/hero.jpg"
+          alt={t("heroImageAlt")}
+          fill
+          sizes="100vw"
           priority
+          className="object-cover"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+        <div className="relative flex h-full min-h-[420px] max-w-2xl flex-col justify-end gap-4 p-6 text-white sm:min-h-[520px] sm:p-12">
+          <p className="inline-flex w-fit rounded-full border border-white/30 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.28em]">
+            Golden Grace
           </p>
+          <h1 className="text-4xl font-semibold leading-tight sm:text-6xl">{t("title")}</h1>
+          <p className="max-w-xl text-sm text-white/85 sm:text-base">{t("subtitle")}</p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link href="/products" className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
+              {t("shopNow")}
+            </Link>
+            <Link
+              href="#shop-by-categories"
+              className="rounded-full border border-white/60 bg-black/20 px-6 py-3 text-sm font-medium text-white backdrop-blur"
+            >
+              {t("exploreCategories")}
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+      </section>
+
+      <section id="shop-by-categories" className="space-y-5">
+        <h2 className="text-2xl font-semibold sm:text-3xl">{t("shopByCategories")}</h2>
+        {categories.length === 0 ? (
+          <p className="rounded-2xl border border-foreground/10 bg-card/70 p-6 text-foreground/70">{t("categoriesEmpty")}</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((category, index) => {
+              const Icon = categoryIcons[index % categoryIcons.length];
+              return (
+                <Link
+                  key={category.id}
+                  href={`/products?category=${category.slug}`}
+                  className="group flex items-center gap-3 rounded-2xl border border-foreground/10 bg-card/80 p-4 shadow-sm transition-colors hover:bg-muted/60"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-medium">{category.name}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="text-2xl font-semibold sm:text-3xl">{t("discoverMore")}</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {promoTiles.map((tile) => (
+            <article key={tile.key} className="group relative min-h-[280px] overflow-hidden rounded-2xl">
+              <Image
+                src={tile.image}
+                alt={t(`${tile.key}ImageAlt`)}
+                fill
+                sizes="(min-width: 768px) 33vw, 100vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 space-y-3 p-5 text-white">
+                <h3 className="text-xl font-semibold">{t(`${tile.key}Title`)}</h3>
+                <Link
+                  href={tile.href}
+                  className="inline-flex rounded-full border border-white/50 px-4 py-2 text-sm font-medium backdrop-blur-sm"
+                >
+                  {t(`${tile.key}Cta`)}
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-2xl font-semibold sm:text-3xl">{t("featuredTrending")}</h2>
+          <Link href="/products" className="text-sm font-medium text-primary hover:text-primary/80">
+            {t("viewAll")}
+          </Link>
+        </div>
+        {spotlightProducts.length === 0 ? (
+          <p className="rounded-2xl border border-foreground/10 bg-card/80 p-6 text-foreground/70">{t("emptyFeatured")}</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {spotlightProducts.map((product) => (
+              <ProductCard key={product.id} product={product} locale={locale} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="overflow-hidden rounded-[2rem] border border-foreground/10 bg-card/85 shadow-sm">
+        <div className="grid gap-0 md:grid-cols-2">
+          <div className="relative min-h-[300px] md:min-h-[420px]">
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src={bannerImage}
+              alt={t("bannerImageAlt")}
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+          <div className="flex flex-col justify-center gap-4 p-8 sm:p-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">{t("bannerEyebrow")}</p>
+            <h2 className="text-3xl font-semibold leading-tight">{t("bannerTitle")}</h2>
+            <p className="text-foreground/75">{t("bannerDescription")}</p>
+            <Link href="/products?highlight=sale" className="mt-2 inline-flex w-fit rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
+              {t("bannerCta")}
+            </Link>
+          </div>
         </div>
-      </main>
+      </section>
+
+      <section className="grid gap-3 rounded-2xl border border-foreground/10 bg-card/80 p-5 sm:grid-cols-2 lg:grid-cols-4">
+        {benefits.map(({ key, icon: Icon }) => (
+          <article key={key} className="flex items-start gap-3 rounded-xl bg-background/60 p-4">
+            <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Icon className="h-4 w-4" />
+            </span>
+            <div>
+              <h3 className="font-medium">{t(`benefits.${key}.title`)}</h3>
+              <p className="text-sm text-foreground/65">{t(`benefits.${key}.description`)}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <BrandExperienceSection
+        headline={t("brandExperience.headline")}
+        subheadline={t("brandExperience.subheadline")}
+        bulletPoints={[
+          t("brandExperience.bullets.premiumGiftBox"),
+          t("brandExperience.bullets.elegantBrandedBag"),
+          t("brandExperience.bullets.specialMoments"),
+        ]}
+        ctaLabel={t("brandExperience.cta")}
+        imageAlt={t("brandExperience.imageAlt")}
+      />
+
+      <section className="rounded-[2rem] border border-foreground/10 bg-gradient-to-r from-card via-card to-muted/50 p-8 shadow-sm sm:p-10">
+        <div className="mx-auto max-w-2xl space-y-4 text-center">
+          <h2 className="text-2xl font-semibold sm:text-3xl">{t("newsletterTitle")}</h2>
+          <p className="text-foreground/70">{t("newsletterDescription")}</p>
+          <form className="mx-auto flex max-w-xl flex-col gap-3 sm:flex-row" action="#">
+            <label htmlFor="newsletter-email" className="sr-only">
+              {t("newsletterPlaceholder")}
+            </label>
+            <input
+              id="newsletter-email"
+              type="email"
+              placeholder={t("newsletterPlaceholder")}
+              className="w-full rounded-full border border-foreground/20 bg-background px-5 py-3 text-sm"
+            />
+            <button type="submit" className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
+              {t("newsletterCta")}
+            </button>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }

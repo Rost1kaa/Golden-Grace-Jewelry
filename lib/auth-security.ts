@@ -2,7 +2,7 @@ import { createHmac, randomBytes, randomInt } from "crypto";
 
 import { env } from "@/lib/env";
 
-const TOKEN_HASH_SECRET = env.NEXTAUTH_SECRET || "golden-grace-dev-secret";
+const TOKEN_HASH_SECRET = env.NEXTAUTH_SECRET || "change-me-in-env-dev-secret";
 
 export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();

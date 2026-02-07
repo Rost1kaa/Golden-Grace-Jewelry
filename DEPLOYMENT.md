@@ -48,10 +48,10 @@ Add these:
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-For production domain `goldengrace.com`:
+For production domain `<your-domain.com>`:
 
-- `NEXTAUTH_URL=https://goldengrace.com`
-- `NEXT_PUBLIC_SITE_URL=https://goldengrace.com`
+- `NEXTAUTH_URL=https://<your-domain.com>`
+- `NEXT_PUBLIC_SITE_URL=https://<your-domain.com>`
 
 ## 4) Database schema in production
 
@@ -73,8 +73,8 @@ npm run db:seed
 
 1. Project -> Settings -> Domains
 2. Add:
-- `goldengrace.com`
-- `www.goldengrace.com`
+- `<your-domain.com>`
+- `www.<your-domain.com>`
 
 Vercel will show required DNS records.
 
@@ -95,7 +95,7 @@ Wait for DNS propagation, then verify in Vercel.
 
 For real user emails, verify your sender domain in Resend.
 
-- `RESEND_FROM_EMAIL` must use verified domain (example: `noreply@goldengrace.com`).
+- `RESEND_FROM_EMAIL` must use verified domain (example: `noreply@your-domain.com`).
 - Without verified domain, Resend test mode only sends to limited recipients.
 
 ## 8) Stripe webhooks (production)
@@ -103,7 +103,7 @@ For real user emails, verify your sender domain in Resend.
 In Stripe Dashboard:
 
 1. Add webhook endpoint:
-- `https://goldengrace.com/api/webhooks/stripe`
+- `https://<your-domain.com>/api/webhooks/stripe`
 
 2. Subscribe to events used by app (at least `checkout.session.completed`).
 3. Copy webhook signing secret to:
@@ -139,4 +139,3 @@ npx vercel --prod
 - Resend sender domain verified
 - Domain SSL active (`https`)
 - Login, register, verify email, reset password, checkout, and contact form tested end-to-end
-

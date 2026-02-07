@@ -66,7 +66,7 @@ export async function POST(request: Request) {
     });
 
     const stripe = getStripe();
-    const siteUrl = env.NEXT_PUBLIC_SITE_URL || "https://golden-grace.vercel.app";
+    const siteUrl = env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
     const stripeSession = await stripe.checkout.sessions.create({
       mode: "payment",
       payment_method_types: ["card"],

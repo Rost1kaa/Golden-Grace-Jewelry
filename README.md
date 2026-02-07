@@ -82,7 +82,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open `https://golden-grace.vercel.app`.
+Open `http://localhost:3000`.
 
 ## Environment variables
 

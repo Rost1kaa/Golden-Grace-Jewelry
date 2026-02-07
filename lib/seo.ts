@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { env } from "@/lib/env";
 
-const fallbackSite = "http://localhost:3000";
+const fallbackSite = "https://golden-grace.vercel.app";
 export const SITE_NAME = "Golden Grace";
 
 export function getSiteUrl() {

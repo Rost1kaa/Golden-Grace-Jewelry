@@ -14,7 +14,7 @@ function getSiteUrl(request: Request) {
   }
 
   if (process.env.NODE_ENV !== "production") {
-    return "http://localhost:3000";
+    return "https://golden-grace.vercel.app";
   }
 
   return new URL(request.url).origin;

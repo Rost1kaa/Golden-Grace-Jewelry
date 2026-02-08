@@ -22,16 +22,16 @@ type MetadataInput = {
 
 export function createMetadata(input: MetadataInput): Metadata {
   const url = absoluteUrl(input.path ?? "/");
-  const image = input.image ?? absoluteUrl("/favicon.ico");
+  const image = input.image ?? absoluteUrl("/logo.svg");
 
   return {
     metadataBase: new URL(getSiteUrl()),
     title: input.title,
     description: input.description,
     icons: {
-      icon: "/favicon.ico",
-      shortcut: "/favicon.ico",
-      apple: "/favicon.ico",
+      icon: "/logo.svg",
+      shortcut: "/logo.svg",
+      apple: "/logo.svg",
     },
     openGraph: {
       title: input.title,

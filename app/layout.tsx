@@ -11,7 +11,7 @@ import { SITE_NAME, absoluteUrl, getSiteUrl } from "@/lib/seo";
 
 const description =
   "Golden Grace is a modern jewelry studio blending timeless craftsmanship with everyday elegance.";
-const defaultImage = absoluteUrl("/favicon.ico");
+const defaultImage = absoluteUrl("/logo.svg");
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
   },
   description,
   icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-    apple: "/favicon.ico",
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
   },
   openGraph: {
     title: SITE_NAME,

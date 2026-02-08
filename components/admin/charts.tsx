@@ -37,6 +37,8 @@ export function AdminCharts({
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   });
 
   return (

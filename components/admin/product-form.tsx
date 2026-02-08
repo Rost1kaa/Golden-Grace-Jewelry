@@ -38,6 +38,29 @@ type Props = {
   mode: "create" | "edit";
 };
 
+function formatLariInput(cents: number | null) {
+  if (cents === null) {
+    return "";
+  }
+  const amount = cents / 100;
+  if (Number.isInteger(amount)) {
+    return String(amount);
+  }
+  return amount.toFixed(2).replace(/\.?0+$/, "");
+}
+
+function parseLariToCents(input: string) {
+  const normalized = input.replace(",", ".").trim();
+  if (!normalized) {
+    return null;
+  }
+  const amount = Number(normalized);
+  if (!Number.isFinite(amount) || amount < 0) {
+    return null;
+  }
+  return Math.round(amount * 100);
+}
+
 export function ProductForm({ categories, initialValue, mode }: Props) {
   const t = useTranslations("admin");
   const locale = useLocale();
@@ -47,6 +70,7 @@ export function ProductForm({ categories, initialValue, mode }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const salePriceLabel = `${t("salePrice").replace(/\s*\([^)]*\)\s*$/, "")} (₾)`;
 
   const finalPriceCents = useMemo(() => {
     if (
@@ -293,29 +317,36 @@ export function ProductForm({ categories, initialValue, mode }: Props) {
           />
         </label>
         <label className="space-y-1">
-          <span className="text-sm">{t("price")} (cents)</span>
+          <span className="text-sm">{t("price")} (₾)</span>
           <input
             type="number"
-            min={1}
+            min={0.01}
+            step={0.01}
+            inputMode="decimal"
             className="w-full rounded-md border bg-background px-3 py-2"
-            value={value.basePriceCents}
+            value={formatLariInput(value.basePriceCents)}
             onChange={(event) =>
-              setValue((prev) => ({ ...prev, basePriceCents: Number(event.target.value) }))
+              setValue((prev) => {
+                const cents = parseLariToCents(event.target.value);
+                return { ...prev, basePriceCents: cents && cents > 0 ? cents : 0 };
+              })
             }
             required
           />
         </label>
         <label className="space-y-1">
-          <span className="text-sm">{t("salePrice")}</span>
+          <span className="text-sm">{salePriceLabel}</span>
           <input
             type="number"
-            min={1}
+            min={0.01}
+            step={0.01}
+            inputMode="decimal"
             className="w-full rounded-md border bg-background px-3 py-2"
-            value={value.salePriceCents ?? ""}
+            value={formatLariInput(value.salePriceCents)}
             onChange={(event) =>
               setValue((prev) => ({
                 ...prev,
-                salePriceCents: event.target.value ? Number(event.target.value) : null,
+                salePriceCents: parseLariToCents(event.target.value),
               }))
             }
           />

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
-import { type EmailLocale } from "@/lib/email-templates";
-import { sendVerificationEmail } from "@/lib/resend";
+import { type EmailLocale } from "@/lib/emailTemplates";
+import { env } from "@/lib/env";
+import { sendVerificationEmail, sendWelcomeEmail } from "@/lib/mailer";
 import { generateVerificationCode, hashSecretValue, normalizeEmail } from "@/lib/auth-security";
 
 const VERIFICATION_EXPIRES_MINUTES = 10;
@@ -106,6 +107,7 @@ type VerifyCodeResult =
 export async function verifyEmailCode(input: {
   email: string;
   code: string;
+  locale?: EmailLocale;
 }): Promise<VerifyCodeResult> {
   const email = normalizeEmail(input.email);
   const user = await db.user.findUnique({
@@ -169,6 +171,15 @@ export async function verifyEmailCode(input: {
       },
     }),
   ]);
+
+  const baseUrl = env.NEXT_PUBLIC_SITE_URL.trim();
+  const accountUrl = `${(baseUrl || "http://localhost:3000").replace(/\/$/, "")}/account`;
+
+  try {
+    await sendWelcomeEmail(user.email, accountUrl, input.locale ?? "en");
+  } catch (error) {
+    console.error("Welcome email send failed", error);
+  }
 
   return {
     ok: true,

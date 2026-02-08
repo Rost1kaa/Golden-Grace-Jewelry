@@ -3,12 +3,12 @@ import { NextResponse } from "next/server";
 import { generatePasswordResetToken, hashSecretValue, normalizeEmail } from "@/lib/auth-security";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { sendPasswordResetEmail } from "@/lib/mailer";
 import { resolveRequestLocale } from "@/lib/request-locale";
-import { sendPasswordResetEmail } from "@/lib/resend";
 import { forgotPasswordSchema } from "@/lib/schemas/auth";
 
-function getSiteUrl(request: Request) {
-  const configured = env.NEXT_PUBLIC_SITE_URL.trim() || env.NEXTAUTH_URL.trim();
+function getSiteUrl() {
+  const configured = env.NEXT_PUBLIC_SITE_URL.trim();
   if (configured) {
     return configured.replace(/\/$/, "");
   }
@@ -17,8 +17,10 @@ function getSiteUrl(request: Request) {
     return "http://localhost:3000";
   }
 
-  return new URL(request.url).origin;
+  throw new Error("NEXT_PUBLIC_SITE_URL_MISSING");
 }
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
       ]);
 
       const locale = resolveRequestLocale(request.headers.get("accept-language"));
-      const resetUrl = `${getSiteUrl(request)}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const resetUrl = `${getSiteUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
       await sendPasswordResetEmail(user.email, resetUrl, locale);
     }
 
@@ -70,14 +72,21 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Forgot password error", error);
-    if (error instanceof Error && error.message === "RESEND_NOT_CONFIGURED") {
+    if (error instanceof Error && error.message === "NEXT_PUBLIC_SITE_URL_MISSING") {
       return NextResponse.json(
         { error: "FORGOT_PASSWORD_FAILED", code: "forgotPasswordRequestFailed" },
         { status: 500 },
       );
     }
 
-    if (error instanceof Error && error.message === "RESEND_SEND_FAILED") {
+    if (error instanceof Error && error.message === "MAIL_NOT_CONFIGURED") {
+      return NextResponse.json(
+        { error: "FORGOT_PASSWORD_FAILED", code: "forgotPasswordRequestFailed" },
+        { status: 500 },
+      );
+    }
+
+    if (error instanceof Error && error.message === "MAIL_SEND_FAILED") {
       return NextResponse.json(
         { error: "FORGOT_PASSWORD_FAILED", code: "forgotPasswordRequestFailed" },
         { status: 500 },

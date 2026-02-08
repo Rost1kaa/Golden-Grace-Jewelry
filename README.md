@@ -9,7 +9,7 @@ Production-ready fullstack jewelry e-commerce app built with Next.js App Router.
 - Prisma + PostgreSQL
 - NextAuth (Credentials)
 - Stripe Checkout + Webhooks
-- Resend (verification, reset password, contact)
+- Brevo SMTP + Nodemailer (verification, reset password, contact)
 - Cloudinary (admin image uploads)
 - next-intl (`en` / `ka`)
 - Zustand (cart)
@@ -94,8 +94,12 @@ Required in most environments:
 - `NEXTAUTH_SECRET`
 - `NEXTAUTH_URL`
 - `NEXT_PUBLIC_SITE_URL`
-- `RESEND_API_KEY`
-- `RESEND_FROM_EMAIL`
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_USER`
+- `SMTP_PASS`
+- `SMTP_FROM`
+- `CONTACT_EMAIL`
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
@@ -105,7 +109,6 @@ Required in most environments:
 
 Optional:
 
-- `CONTACT_EMAIL`
 - `ADMIN_EMAIL`
 
 Supabase + Vercel note:

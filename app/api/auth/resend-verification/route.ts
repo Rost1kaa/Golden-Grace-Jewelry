@@ -6,6 +6,8 @@ import { sendVerificationCode } from "@/lib/email-verification";
 import { resolveRequestLocale } from "@/lib/request-locale";
 import { resendVerificationCodeSchema } from "@/lib/schemas/auth";
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
@@ -65,7 +67,7 @@ export async function POST(request: Request) {
     console.error("Verification resend error", error);
     if (
       error instanceof Error &&
-      (error.message === "RESEND_SEND_FAILED" || error.message === "RESEND_NOT_CONFIGURED")
+      (error.message === "MAIL_SEND_FAILED" || error.message === "MAIL_NOT_CONFIGURED")
     ) {
       return NextResponse.json(
         { error: "VERIFY_EMAIL_RESEND_FAILED", code: "verificationCodeSendFailed" },

@@ -1,12 +1,193 @@
+import nodemailer, { type Transporter } from "nodemailer";
 import type { Order, OrderItem } from "@prisma/client";
 
+import {
+  getContactEmailTemplate,
+  getPasswordResetEmailTemplate,
+  getVerificationEmailTemplate,
+  getWelcomeEmailTemplate,
+  type EmailLocale,
+} from "@/lib/emailTemplates";
 import { env } from "@/lib/env";
 import { formatCurrency } from "@/lib/pricing";
-import { getResend } from "@/lib/resend";
+
+type SendMailInput = {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+};
+
+type ContactEmailInput = {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+};
 
 type OrderWithItems = Order & {
   orderItems: OrderItem[];
 };
+
+const EMAIL_ADDRESS_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+let transport: Transporter | undefined;
+
+function normalizeEmailAddress(value: string) {
+  return value.replace(/\s+/g, "").trim();
+}
+
+function requireValidEmailAddress(value: string, errorCode: string) {
+  const normalized = normalizeEmailAddress(value);
+  if (!normalized || !EMAIL_ADDRESS_PATTERN.test(normalized)) {
+    throw new Error(errorCode);
+  }
+  return normalized;
+}
+
+function getSmtpPort() {
+  const port = Number(env.SMTP_PORT || "587");
+  if (!Number.isInteger(port) || port <= 0) {
+    throw new Error("SMTP_PORT_INVALID");
+  }
+  return port;
+}
+
+function getSmtpFrom() {
+  const from = env.SMTP_FROM.trim();
+  if (!from) {
+    throw new Error("SMTP_FROM_MISSING");
+  }
+  return from;
+}
+
+function getTransport() {
+  if (!transport) {
+    const host = env.SMTP_HOST.trim();
+    const user = env.SMTP_USER.trim();
+    const pass = env.SMTP_PASS;
+
+    if (!host || !user || !pass) {
+      throw new Error("SMTP_NOT_CONFIGURED");
+    }
+
+    const port = getSmtpPort();
+
+    transport = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: {
+        user,
+        pass,
+      },
+    });
+  }
+
+  return transport;
+}
+
+export function isMailerConfigured() {
+  try {
+    getTransport();
+    getSmtpFrom();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function sendMail({ to, subject, html, replyTo }: SendMailInput) {
+  try {
+    const smtpFrom = getSmtpFrom();
+
+    const mail = {
+      from: smtpFrom,
+      to: requireValidEmailAddress(to, "MAIL_TO_EMAIL_INVALID"),
+      subject,
+      html,
+      replyTo: replyTo
+        ? requireValidEmailAddress(replyTo, "MAIL_REPLY_TO_INVALID")
+        : undefined,
+    };
+
+    const result = await getTransport().sendMail(mail);
+    return result.messageId;
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message === "SMTP_NOT_CONFIGURED" ||
+        error.message === "SMTP_PORT_INVALID" ||
+        error.message === "SMTP_FROM_MISSING")
+    ) {
+      throw new Error("MAIL_NOT_CONFIGURED");
+    }
+
+    if (
+      error instanceof Error &&
+      (error.message === "MAIL_TO_EMAIL_INVALID" || error.message === "MAIL_REPLY_TO_INVALID")
+    ) {
+      throw error;
+    }
+
+    console.error("SMTP send failed", error);
+    throw new Error("MAIL_SEND_FAILED");
+  }
+}
+
+export async function sendVerificationEmail(
+  email: string,
+  code: string,
+  locale: EmailLocale = "en",
+) {
+  const template = getVerificationEmailTemplate(locale, code);
+
+  await sendMail({
+    to: email,
+    subject: template.subject,
+    html: template.html,
+  });
+}
+
+export async function sendPasswordResetEmail(
+  email: string,
+  resetUrl: string,
+  locale: EmailLocale = "en",
+) {
+  const template = getPasswordResetEmailTemplate(locale, resetUrl);
+
+  await sendMail({
+    to: email,
+    subject: template.subject,
+    html: template.html,
+  });
+}
+
+export async function sendWelcomeEmail(
+  email: string,
+  accountUrl: string,
+  locale: EmailLocale = "en",
+) {
+  const template = getWelcomeEmailTemplate(locale, accountUrl);
+
+  await sendMail({
+    to: email,
+    subject: template.subject,
+    html: template.html,
+  });
+}
+
+export async function sendContactEmail(input: ContactEmailInput) {
+  const template = getContactEmailTemplate(input);
+  const destination = requireValidEmailAddress(env.CONTACT_EMAIL, "CONTACT_EMAIL_INVALID");
+
+  await sendMail({
+    to: destination,
+    subject: template.subject,
+    html: template.html,
+    replyTo: input.email,
+  });
+}
 
 function renderItems(order: OrderWithItems) {
   return order.orderItems
@@ -20,13 +201,11 @@ function renderItems(order: OrderWithItems) {
 }
 
 export async function sendOrderConfirmationEmail(order: OrderWithItems) {
-  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
+  if (!isMailerConfigured()) {
     return;
   }
 
-  const resend = getResend();
-  await resend.emails.send({
-    from: env.RESEND_FROM_EMAIL,
+  await sendMail({
     to: order.customerEmail,
     subject: `Golden Grace order confirmed: ${order.id}`,
     html: `<h1>Golden Grace: Order confirmed</h1><p>Thank you for your purchase.</p><ul>${renderItems(
@@ -36,17 +215,15 @@ export async function sendOrderConfirmationEmail(order: OrderWithItems) {
 }
 
 export async function sendOrderCancelledEmail(order: OrderWithItems) {
-  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) {
+  if (!isMailerConfigured()) {
     return;
   }
 
-  const resend = getResend();
-  await resend.emails.send({
-    from: env.RESEND_FROM_EMAIL,
+  await sendMail({
     to: order.customerEmail,
     subject: `Golden Grace order cancelled: ${order.id}`,
     html: `<h1>Golden Grace: Order cancelled</h1><p>Your payment will be refunded because stock changed before fulfillment.</p><ul>${renderItems(
       order,
-    )}</ul><p>Support: ${env.RESEND_FROM_EMAIL}</p>`,
+    )}</ul><p>Support: Golden Grace</p>`,
   });
 }

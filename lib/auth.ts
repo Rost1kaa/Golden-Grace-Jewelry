@@ -8,6 +8,7 @@ import { normalizeEmail } from "@/lib/auth-security";
 import { verifyEmailCode } from "@/lib/email-verification";
 import { env } from "@/lib/env";
 import { linkOrdersToUserByEmail } from "@/lib/orders";
+import { resolveRequestLocale } from "@/lib/request-locale";
 import { loginSchema } from "@/lib/schemas/auth";
 
 export const authOptions: AuthOptions = {
@@ -26,9 +27,13 @@ export const authOptions: AuthOptions = {
         password: { label: "Password", type: "password" },
         verificationCode: { label: "Verification code", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const rawEmail = typeof credentials?.email === "string" ? credentials.email : "";
         const email = normalizeEmail(rawEmail);
+        const acceptLanguageHeader = Array.isArray(req?.headers?.["accept-language"])
+          ? req.headers["accept-language"][0] ?? null
+          : req?.headers?.["accept-language"] ?? null;
+        const locale = resolveRequestLocale(acceptLanguageHeader);
 
         const verificationCode =
           typeof credentials?.verificationCode === "string"
@@ -39,6 +44,7 @@ export const authOptions: AuthOptions = {
           const verification = await verifyEmailCode({
             email,
             code: verificationCode,
+            locale,
           });
 
           if (!verification.ok) {

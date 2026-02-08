@@ -38,9 +38,12 @@ Add these:
 - `NEXTAUTH_URL`
 - `NEXT_PUBLIC_SITE_URL`
 - `ADMIN_EMAIL` (optional)
-- `RESEND_API_KEY`
-- `RESEND_FROM_EMAIL`
-- `CONTACT_EMAIL` (optional)
+- `SMTP_HOST` (`smtp-relay.brevo.com`)
+- `SMTP_PORT` (`587`)
+- `SMTP_USER` (Brevo login email)
+- `SMTP_PASS` (Brevo SMTP key)
+- `SMTP_FROM` (e.g. `Golden Grace <goldengrace011@gmail.com>`)
+- `CONTACT_EMAIL` (contact form inbox)
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
@@ -97,12 +100,13 @@ Option B: keep Freenom DNS and copy exact A/CNAME records from Vercel domain scr
 
 Wait for DNS propagation, then verify in Vercel.
 
-## 7) Resend requirements
+## 7) Brevo SMTP requirements
 
-For real user emails, verify your sender domain in Resend.
+In Brevo:
 
-- `RESEND_FROM_EMAIL` must use verified domain (example: `noreply@your-domain.com`).
-- Without verified domain, Resend test mode only sends to limited recipients.
+- Create SMTP key and set it in `SMTP_PASS`.
+- Use your Brevo login email in `SMTP_USER`.
+- Set `SMTP_FROM` as the sender value you want users to see.
 
 ## 8) Stripe webhooks (production)
 
@@ -142,6 +146,6 @@ npx vercel --prod
 - Database reachable from Vercel
 - `prisma db push` executed
 - Stripe webhook configured
-- Resend sender domain verified
+- Brevo SMTP credentials verified
 - Domain SSL active (`https`)
 - Login, register, verify email, reset password, checkout, and contact form tested end-to-end

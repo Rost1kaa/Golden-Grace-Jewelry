@@ -265,7 +265,17 @@
     "invalidOrExpiredVerificationCode": "Invalid or expired verification code.",
     "emailAlreadyVerified": "This email is already verified.",
     "emailVerifiedSuccessLogin": "Email verified. You can now sign in.",
-    "verificationCodeSendNote": "If you don't receive the code, check Spam/Promotions and verify your Resend sender domain."
+    "verificationCodeSendNote": "If you don't receive the code, check Spam/Promotions and verify your SMTP sender settings.",
+    "welcomeEmail": {
+      "subject": "Welcome to Golden Grace ✨",
+      "title": "Welcome to Golden Grace",
+      "intro": "Congratulations. Your email was verified successfully.",
+      "benefitOrders": "Track your orders in one place",
+      "benefitCheckout": "Faster checkout on future purchases",
+      "benefitDrops": "Early access to exclusive drops and new arrivals",
+      "cta": "Go to your account",
+      "footer": "Thank you for choosing Golden Grace."
+    }
   },
   "account": {
     "title": "My Account",

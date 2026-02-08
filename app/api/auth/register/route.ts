@@ -8,6 +8,8 @@ import { sendVerificationCode } from "@/lib/email-verification";
 import { resolveRequestLocale } from "@/lib/request-locale";
 import { registerSchema } from "@/lib/schemas/auth";
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -84,7 +86,7 @@ export async function POST(request: Request) {
     console.error("Register error", error);
     if (
       error instanceof Error &&
-      (error.message === "RESEND_SEND_FAILED" || error.message === "RESEND_NOT_CONFIGURED")
+      (error.message === "MAIL_SEND_FAILED" || error.message === "MAIL_NOT_CONFIGURED")
     ) {
       return NextResponse.json(
         { error: "VERIFICATION_EMAIL_FAILED", code: "verificationCodeSendFailed" },

@@ -52,9 +52,9 @@
     "newArrivalsTitle": "ახალი კოლექცია",
     "newArrivalsCta": "ახლის ნახვა",
     "newArrivalsImageAlt": "ახალი კოლექციის სამკაული",
-    "bestSellersTitle": "ბესტსელერები",
-    "bestSellersCta": "ბესტსელერების ნახვა",
-    "bestSellersImageAlt": "ბესტსელერების კოლექცია",
+    "bestSellersTitle": "საუკეთესოდ გაყიდვადი",
+    "bestSellersCta": "საუკეთესოდ გაყიდვადის ნახვა",
+    "bestSellersImageAlt": "საუკეთესოდ გაყიდვადის კოლექცია",
     "giftIdeasTitle": "საჩუქრის იდეები",
     "giftIdeasCta": "საჩუქრების ნახვა",
     "giftIdeasImageAlt": "საჩუქრისთვის შერჩეული სამკაულები",
@@ -265,7 +265,17 @@
     "invalidOrExpiredVerificationCode": "კოდი არასწორია ან ვადა გასულია.",
     "emailAlreadyVerified": "ელფოსტა უკვე დადასტურებულია.",
     "emailVerifiedSuccessLogin": "ელფოსტა დადასტურდა. ახლა შეგიძლია შეხვიდე ანგარიშში.",
-    "verificationCodeSendNote": "თუ კოდი არ მოდის, შეამოწმე Spam/Promotions და Resend-ის გამომგზავნის დომენი."
+    "verificationCodeSendNote": "თუ კოდი არ მოდის, შეამოწმე Spam/Promotions და SMTP გამომგზავნის პარამეტრები.",
+    "welcomeEmail": {
+      "subject": "გილოცავთ! თქვენ დარეგისტრირდით ✨",
+      "title": "მოგესალმები Golden Grace-ში",
+      "intro": "თქვენი ელფოსტა წარმატებით დადასტურდა.",
+      "benefitOrders": "შეკვეთების ტრექინგი ერთ სივრცეში",
+      "benefitCheckout": "უფრო სწრაფი checkout მომავალ შენაძენებზე",
+      "benefitDrops": "ექსკლუზიურ drops და სიახლეებზე ადრეული წვდომა",
+      "cta": "ჩემი ანგარიშის ნახვა",
+      "footer": "მადლობა, რომ აირჩიე Golden Grace."
+    }
   },
   "account": {
     "title": "ჩემი ანგარიში",

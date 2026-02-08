@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { sendContactEmail } from "@/lib/resend";
+import { sendContactEmail } from "@/lib/mailer";
 import { contactSchema } from "@/lib/schemas/contact";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {

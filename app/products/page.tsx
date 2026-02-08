@@ -25,7 +25,7 @@ function getParamValue(value: string | string[] | undefined) {
   return value;
 }
 
-function parsePriceDollars(value: string | undefined) {
+function parsePriceValue(value: string | undefined) {
   if (!value) {
     return undefined;
   }
@@ -65,8 +65,8 @@ export default async function ProductsPage({ searchParams }: Props) {
 
   const category = getParamValue(searchParams?.category);
   const query = getParamValue(searchParams?.query)?.trim() || undefined;
-  const minPrice = parsePriceDollars(getParamValue(searchParams?.minPrice));
-  const maxPrice = parsePriceDollars(getParamValue(searchParams?.maxPrice));
+  const minPrice = parsePriceValue(getParamValue(searchParams?.minPrice));
+  const maxPrice = parsePriceValue(getParamValue(searchParams?.maxPrice));
   const highlight = parseHighlight(getParamValue(searchParams?.highlight));
   const sort = parseSort(getParamValue(searchParams?.sort));
 
@@ -85,12 +85,12 @@ export default async function ProductsPage({ searchParams }: Props) {
 
   const pricePresets = [
     { id: "all", label: t("all"), minPrice: undefined, maxPrice: undefined },
-    { id: "p1", label: "$0 - $130", minPrice: 0, maxPrice: 130 },
-    { id: "p2", label: "$130 - $260", minPrice: 130, maxPrice: 260 },
-    { id: "p3", label: "$260 - $390", minPrice: 260, maxPrice: 390 },
-    { id: "p4", label: "$390 - $520", minPrice: 390, maxPrice: 520 },
-    { id: "p5", label: "$520 - $650", minPrice: 520, maxPrice: 650 },
-    { id: "p6", label: "$650+", minPrice: 650, maxPrice: undefined },
+    { id: "p1", label: "₾0 - ₾130", minPrice: 0, maxPrice: 130 },
+    { id: "p2", label: "₾130 - ₾260", minPrice: 130, maxPrice: 260 },
+    { id: "p3", label: "₾260 - ₾390", minPrice: 260, maxPrice: 390 },
+    { id: "p4", label: "₾390 - ₾520", minPrice: 390, maxPrice: 520 },
+    { id: "p5", label: "₾520 - ₾650", minPrice: 520, maxPrice: 650 },
+    { id: "p6", label: "₾650+", minPrice: 650, maxPrice: undefined },
   ];
 
   return (

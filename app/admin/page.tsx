@@ -16,7 +16,7 @@ export default async function AdminDashboardPage() {
     getTopProductsByQuantity({ preset: "7d" }),
   ]);
 
-  const defaultCurrency = overview.recentOrders[0]?.currency ?? "USD";
+  const defaultCurrency = overview.recentOrders[0]?.currency ?? "GEL";
 
   return (
     <div className="space-y-6">

@@ -157,7 +157,7 @@ model StoreSettings {
   storeNameKa        String
   storeNameEn        String
   contactEmail       String
-  defaultCurrency    String   @default("USD")
+  defaultCurrency    String   @default("GEL")
   featuredProductIds String[]
   updatedAt          DateTime @updatedAt
 }

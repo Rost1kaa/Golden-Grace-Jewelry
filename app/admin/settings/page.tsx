@@ -54,7 +54,7 @@ export default async function SettingsPage() {
           <input
             name="defaultCurrency"
             maxLength={3}
-            defaultValue={settings?.defaultCurrency ?? "USD"}
+            defaultValue={settings?.defaultCurrency ?? "GEL"}
             className="w-full rounded-md border bg-background px-3 py-2 uppercase"
             required
           />

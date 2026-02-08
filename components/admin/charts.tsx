@@ -36,6 +36,7 @@ export function AdminCharts({
   const formatter = new Intl.NumberFormat(locale === "ka" ? "ka-GE" : "en-US", {
     style: "currency",
     currency,
+    currencyDisplay: "narrowSymbol",
   });
 
   return (

@@ -19,7 +19,7 @@ function normalizeProductBody(body: Record<string, unknown>) {
         : Number(body.salePriceCents),
     saleStartsAt: body.saleStartsAt ? new Date(String(body.saleStartsAt)) : null,
     saleEndsAt: body.saleEndsAt ? new Date(String(body.saleEndsAt)) : null,
-    currency: String(body.currency ?? "USD").toUpperCase(),
+    currency: String(body.currency ?? "GEL").toUpperCase(),
     categoryId: String(body.categoryId ?? ""),
     tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
     stock: Number(body.stock),

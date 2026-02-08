@@ -84,7 +84,7 @@ export function CartPageClient({ locale }: Props) {
           <aside className="h-fit rounded-xl border bg-card p-4">
             <p className="text-sm text-foreground/70">{t("subtotal")}</p>
             <p className="text-2xl font-semibold">
-              {formatCurrency(total, items[0]?.currency ?? "USD", locale)}
+              {formatCurrency(total, items[0]?.currency ?? "GEL", locale)}
             </p>
             <Link
               href="/checkout"

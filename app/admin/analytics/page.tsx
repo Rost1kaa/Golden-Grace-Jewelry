@@ -42,7 +42,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   ]);
 
   const currencyOptions = currencies.map((row) => row.currency);
-  const selectedCurrency = currency ?? currencyOptions[0] ?? "USD";
+  const selectedCurrency = currency ?? currencyOptions[0] ?? "GEL";
 
   return (
     <div className="space-y-6">

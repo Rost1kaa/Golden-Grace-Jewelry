@@ -87,7 +87,7 @@ export function CheckoutClient({ locale, initialEmail }: Props) {
   }
 
   const totalCents = items.reduce((sum, item) => sum + item.quantity * item.unitPriceCents, 0);
-  const currency = items[0]?.currency ?? "USD";
+  const currency = items[0]?.currency ?? "GEL";
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

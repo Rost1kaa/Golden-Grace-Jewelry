@@ -68,6 +68,7 @@ export function formatCurrency(
   return new Intl.NumberFormat(locale === "ka" ? "ka-GE" : "en-US", {
     style: "currency",
     currency,
+    currencyDisplay: "narrowSymbol",
     minimumFractionDigits: 2,
   }).format(amountCents / 100);
 }

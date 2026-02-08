@@ -29,7 +29,7 @@ export default async function NewProductPage() {
           salePriceCents: null,
           saleStartsAt: "",
           saleEndsAt: "",
-          currency: "USD",
+          currency: "GEL",
           categoryId: categories[0]?.id ?? "",
           tags: [],
           stock: 0,

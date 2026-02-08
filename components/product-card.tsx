@@ -22,6 +22,7 @@ type Props = {
     image: string | null;
     basePriceCents: number;
     finalPriceCents: number;
+    discountPercent: number;
     currency: string;
     stock: number;
     isSaleActive: boolean;
@@ -57,7 +58,7 @@ export function ProductCard({ product, locale }: Props) {
             <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
 
             <div className="absolute left-3 top-3">
-              <ProductBadges isSaleActive={product.isSaleActive} stock={product.stock} />
+              <ProductBadges discountPercent={product.discountPercent} stock={product.stock} />
             </div>
 
             <div className="pointer-events-none absolute inset-0 hidden items-center justify-center md:flex">
@@ -73,7 +74,7 @@ export function ProductCard({ product, locale }: Props) {
             <p className="line-clamp-2 text-sm text-foreground/70">{product.description}</p>
 
             <div className="mt-auto flex flex-col">
-              {product.isSaleActive ? (
+              {product.discountPercent > 0 ? (
                 <span className="text-xs text-foreground/60 line-through">
                   {formatCurrency(product.basePriceCents, product.currency, locale)}
                 </span>

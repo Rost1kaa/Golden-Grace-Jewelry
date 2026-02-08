@@ -31,44 +31,6 @@ export async function toggleProductActiveAction(formData: FormData) {
   revalidatePath("/products");
 }
 
-export async function toggleProductSaleAction(formData: FormData) {
-  await ensureAdmin();
-  const productId = String(formData.get("productId") ?? "");
-  if (!productId) {
-    return;
-  }
-
-  const product = await db.product.findUnique({
-    where: { id: productId },
-  });
-  if (!product) {
-    return;
-  }
-
-  if (product.salePriceCents) {
-    await db.product.update({
-      where: { id: productId },
-      data: {
-        salePriceCents: null,
-        saleStartsAt: null,
-        saleEndsAt: null,
-      },
-    });
-  } else {
-    await db.product.update({
-      where: { id: productId },
-      data: {
-        salePriceCents: Math.max(1, Math.floor(product.basePriceCents * 0.9)),
-        saleStartsAt: null,
-        saleEndsAt: null,
-      },
-    });
-  }
-
-  revalidatePath("/admin/products");
-  revalidatePath("/products");
-}
-
 export async function updateProductStockAction(formData: FormData) {
   await ensureAdmin();
   const productId = String(formData.get("productId") ?? "");

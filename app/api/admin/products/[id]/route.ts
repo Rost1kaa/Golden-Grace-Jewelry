@@ -12,14 +12,9 @@ function normalizeProductBody(body: Record<string, unknown>) {
     nameEn: String(body.nameEn ?? "").trim(),
     descriptionKa: String(body.descriptionKa ?? "").trim(),
     descriptionEn: String(body.descriptionEn ?? "").trim(),
-    basePriceCents: Number(body.basePriceCents),
-    salePriceCents:
-      body.salePriceCents === null || body.salePriceCents === "" || body.salePriceCents === undefined
-        ? null
-        : Number(body.salePriceCents),
-    saleStartsAt: body.saleStartsAt ? new Date(String(body.saleStartsAt)) : null,
-    saleEndsAt: body.saleEndsAt ? new Date(String(body.saleEndsAt)) : null,
-    currency: String(body.currency ?? "GEL").toUpperCase(),
+    price: Number(body.price),
+    discountPercent: Math.max(0, Math.min(100, Number(body.discountPercent ?? 0))),
+    currency: "GEL",
     categoryId: String(body.categoryId ?? ""),
     tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
     stock: Number(body.stock),

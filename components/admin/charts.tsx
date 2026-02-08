@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { useTranslations } from "next-intl";
+import { formatPrice } from "@/lib/pricing";
 
 type RevenuePoint = { date: string; revenueCents: number };
 type OrderPoint = { date: string; orders: number };
@@ -21,25 +22,14 @@ type Props = {
   revenueByDay: RevenuePoint[];
   ordersByDay: OrderPoint[];
   topProducts: TopProductPoint[];
-  locale: string;
-  currency: string;
 };
 
 export function AdminCharts({
   revenueByDay,
   ordersByDay,
   topProducts,
-  locale,
-  currency,
 }: Props) {
   const t = useTranslations("admin");
-  const formatter = new Intl.NumberFormat(locale === "ka" ? "ka-GE" : "en-US", {
-    style: "currency",
-    currency,
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
 
   return (
     <div className="grid gap-6">
@@ -51,7 +41,7 @@ export function AdminCharts({
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="date" />
               <YAxis />
-              <Tooltip formatter={(value) => formatter.format(Number(value) / 100)} />
+              <Tooltip formatter={(value) => formatPrice(Number(value))} />
               <Line type="monotone" dataKey="revenueCents" stroke="hsl(var(--primary))" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>

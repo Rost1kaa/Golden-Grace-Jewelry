@@ -31,12 +31,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const currencies = new Set(resolvedItems.map((item) => item.product.currency));
-    if (currencies.size !== 1) {
-      return NextResponse.json({ error: "MIXED_CURRENCIES" }, { status: 400 });
-    }
-
-    const currency = resolvedItems[0].product.currency;
+    const currency = "GEL";
     const totalCents = computeTotalCents(resolvedItems);
     const session = await getAuthSession();
     const customerEmail = parsed.data.customerEmail.trim().toLowerCase();
@@ -56,7 +51,7 @@ export async function POST(request: Request) {
             productNameEn: item.product.nameEn,
             unitPriceCents: item.finalPriceCents,
             quantity: item.quantity,
-            currency: item.product.currency,
+            currency,
           })),
         },
       },
@@ -74,7 +69,7 @@ export async function POST(request: Request) {
       line_items: resolvedItems.map((item) => ({
         quantity: item.quantity,
         price_data: {
-          currency: item.product.currency.toLowerCase(),
+          currency: currency.toLowerCase(),
           product_data: {
             name: item.product.nameEn,
             metadata: {

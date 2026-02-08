@@ -6,7 +6,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { ProductPurchaseActions } from "@/components/products/product-purchase-actions";
 import { getAuthSession } from "@/lib/auth";
 import { type AppLocale } from "@/lib/i18n/locales";
-import { formatCurrency, getFinalPriceCents, isSaleActive } from "@/lib/pricing";
+import { formatCurrency, getFinalPriceTetri } from "@/lib/pricing";
 import { createMetadata } from "@/lib/seo";
 import { getProductBySlug } from "@/lib/storefront";
 
@@ -50,8 +50,8 @@ export default async function ProductDetailPage({ params }: Props) {
   const name = locale === "ka" ? product.nameKa : product.nameEn;
   const description = locale === "ka" ? product.descriptionKa : product.descriptionEn;
   const categoryName = locale === "ka" ? product.category.nameKa : product.category.nameEn;
-  const finalPriceCents = getFinalPriceCents(product);
-  const saleActive = isSaleActive(product);
+  const discountPercent = product.discountPercent ?? 0;
+  const finalPriceTetri = getFinalPriceTetri(product.price, discountPercent);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr]">
@@ -63,19 +63,19 @@ export default async function ProductDetailPage({ params }: Props) {
         <p className="text-xs uppercase tracking-[0.22em] text-foreground/60">{categoryName}</p>
         <h1 className="text-3xl font-semibold sm:text-4xl">{name}</h1>
 
-        <ProductBadges isSaleActive={saleActive} stock={product.stock} />
+        <ProductBadges discountPercent={discountPercent} stock={product.stock} />
 
         <p className="text-sm text-foreground/70">
           {product.stock > 0 ? t("stockStatusIn", { count: product.stock }) : t("stockStatusOut")}
         </p>
 
         <div className="space-y-1 rounded-2xl border border-foreground/10 bg-card/80 p-4">
-          {saleActive ? (
+          {discountPercent > 0 ? (
             <p className="text-sm text-foreground/55 line-through">
-              {formatCurrency(product.basePriceCents, product.currency, locale)}
+              {formatCurrency(product.price, product.currency, locale)}
             </p>
           ) : null}
-          <p className="text-3xl font-semibold">{formatCurrency(finalPriceCents, product.currency, locale)}</p>
+          <p className="text-3xl font-semibold">{formatCurrency(finalPriceTetri, product.currency, locale)}</p>
         </div>
 
         <p className="leading-7 text-foreground/85">{description}</p>
@@ -98,8 +98,8 @@ export default async function ProductDetailPage({ params }: Props) {
             nameEn: product.nameEn,
             nameKa: product.nameKa,
             image: product.images[0] ?? null,
-            unitPriceCents: finalPriceCents,
-            basePriceCents: product.basePriceCents,
+            unitPriceCents: finalPriceTetri,
+            basePriceCents: product.price,
             currency: product.currency,
             stock: product.stock,
           }}

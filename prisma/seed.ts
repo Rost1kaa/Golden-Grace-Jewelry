@@ -15,8 +15,8 @@ type SeedProduct = {
   nameEn: string;
   descriptionKa: string;
   descriptionEn: string;
-  basePriceCents: number;
-  salePriceCents?: number;
+  price: number;
+  discountPercent?: number;
   currency: string;
   categorySlug: string;
   tags: string[];
@@ -41,8 +41,8 @@ const products: SeedProduct[] = [
       "ელეგანტური 14K ოქროს ბეჭედი ცენტრალური ქვით. ყოველდღიური და სადღესასწაულო სტილისთვის.",
     descriptionEn:
       "Elegant 14K gold ring with a centered stone. Designed for both daily wear and special occasions.",
-    basePriceCents: 24900,
-    salePriceCents: 19900,
+    price: 24900,
+    discountPercent: 20,
     currency: "GEL",
     categorySlug: "rings",
     tags: ["gold", "diamond", "classic"],
@@ -58,7 +58,7 @@ const products: SeedProduct[] = [
     nameEn: "Aurora Silver Ring",
     descriptionKa: "მინიმალისტური 925 ვერცხლის ბეჭედი დახვეწილი ფორმით.",
     descriptionEn: "Minimalist sterling silver ring with a refined silhouette.",
-    basePriceCents: 8900,
+    price: 8900,
     currency: "GEL",
     categorySlug: "rings",
     tags: ["silver", "minimal"],
@@ -73,7 +73,7 @@ const products: SeedProduct[] = [
     nameEn: "Starfall Necklace",
     descriptionKa: "დახვეწილი ყელსაბამი ვარსკვლავის ფორმის პენდანტით.",
     descriptionEn: "Refined necklace with a star-shaped pendant.",
-    basePriceCents: 12900,
+    price: 12900,
     currency: "GEL",
     categorySlug: "necklaces",
     tags: ["pendant", "daily"],
@@ -88,7 +88,7 @@ const products: SeedProduct[] = [
     nameEn: "Velvet Pearl Necklace",
     descriptionKa: "კლასიკური მარგალიტის ყელსაბამი თანამედროვე დასრულებით.",
     descriptionEn: "Classic pearl necklace with a modern finish.",
-    basePriceCents: 18900,
+    price: 18900,
     currency: "GEL",
     categorySlug: "necklaces",
     tags: ["pearl", "classic", "premium"],
@@ -103,7 +103,7 @@ const products: SeedProduct[] = [
     nameEn: "Nova Chain Bracelet",
     descriptionKa: "მტკიცე და მსუბუქი ჯაჭვის სამაჯური ყოველდღიური გამოყენებისთვის.",
     descriptionEn: "Durable and lightweight chain bracelet for everyday wear.",
-    basePriceCents: 9900,
+    price: 9900,
     currency: "GEL",
     categorySlug: "bracelets",
     tags: ["chain", "modern"],
@@ -118,7 +118,7 @@ const products: SeedProduct[] = [
     nameEn: "Eclipse Bracelet",
     descriptionKa: "შავი მოოქროვილი აქცენტებით გამორჩეული სამაჯური.",
     descriptionEn: "Statement bracelet with black and gold-plated accents.",
-    basePriceCents: 14900,
+    price: 14900,
     currency: "GEL",
     categorySlug: "bracelets",
     tags: ["statement", "gold"],
@@ -195,8 +195,8 @@ async function main() {
         nameEn: product.nameEn,
         descriptionKa: product.descriptionKa,
         descriptionEn: product.descriptionEn,
-        basePriceCents: product.basePriceCents,
-        salePriceCents: product.salePriceCents ?? null,
+        price: product.price,
+        discountPercent: product.discountPercent ?? 0,
         currency: product.currency,
         categoryId,
         tags: product.tags,
@@ -211,8 +211,8 @@ async function main() {
         nameEn: product.nameEn,
         descriptionKa: product.descriptionKa,
         descriptionEn: product.descriptionEn,
-        basePriceCents: product.basePriceCents,
-        salePriceCents: product.salePriceCents ?? null,
+        price: product.price,
+        discountPercent: product.discountPercent ?? 0,
         currency: product.currency,
         categoryId,
         tags: product.tags,

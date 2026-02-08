@@ -1,6 +1,6 @@
 import type { AppLocale } from "@/lib/i18n/locales";
 import { db } from "@/lib/db";
-import { getFinalPriceCents, isSaleActive } from "@/lib/pricing";
+import { getFinalPriceTetri, hasDiscount } from "@/lib/pricing";
 
 export type ProductCardData = {
   id: string;
@@ -12,6 +12,7 @@ export type ProductCardData = {
   image: string | null;
   basePriceCents: number;
   finalPriceCents: number;
+  discountPercent: number;
   currency: string;
   stock: number;
   isSaleActive: boolean;
@@ -110,11 +111,12 @@ export async function getFeaturedProducts(locale: AppLocale) {
     nameKa: product.nameKa,
     description: localizeDescription(product, locale),
     image: product.images[0] ?? null,
-    basePriceCents: product.basePriceCents,
-    finalPriceCents: getFinalPriceCents(product),
+    basePriceCents: product.price,
+    finalPriceCents: getFinalPriceTetri(product.price, product.discountPercent),
+    discountPercent: product.discountPercent ?? 0,
     currency: product.currency,
     stock: product.stock,
-    isSaleActive: isSaleActive(product),
+    isSaleActive: hasDiscount(product.discountPercent),
     categoryName: localizeValue(product.category, locale),
   }));
 
@@ -175,11 +177,12 @@ export async function getProducts(filters: ProductFilters): Promise<ProductCardD
       nameKa: product.nameKa,
       description: localizeDescription(product, filters.locale),
       image: product.images[0] ?? null,
-      basePriceCents: product.basePriceCents,
-      finalPriceCents: getFinalPriceCents(product),
+      basePriceCents: product.price,
+      finalPriceCents: getFinalPriceTetri(product.price, product.discountPercent),
+      discountPercent: product.discountPercent ?? 0,
       currency: product.currency,
       stock: product.stock,
-      isSaleActive: isSaleActive(product),
+      isSaleActive: hasDiscount(product.discountPercent),
       categoryName: localizeValue(product.category, filters.locale),
       createdAt: product.createdAt.getTime(),
     }))
@@ -218,6 +221,7 @@ export async function getProducts(filters: ProductFilters): Promise<ProductCardD
     image: product.image,
     basePriceCents: product.basePriceCents,
     finalPriceCents: product.finalPriceCents,
+    discountPercent: product.discountPercent,
     currency: product.currency,
     stock: product.stock,
     isSaleActive: product.isSaleActive,

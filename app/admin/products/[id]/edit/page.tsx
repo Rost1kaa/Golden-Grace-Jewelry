@@ -10,14 +10,6 @@ type Props = {
   };
 };
 
-function toDateTimeLocal(value: Date | null) {
-  if (!value) {
-    return "";
-  }
-  const offset = value.getTimezoneOffset() * 60_000;
-  return new Date(value.getTime() - offset).toISOString().slice(0, 16);
-}
-
 export default async function EditProductPage({ params }: Props) {
   const t = await getTranslations("admin");
   const locale = await getLocale();
@@ -51,11 +43,9 @@ export default async function EditProductPage({ params }: Props) {
           nameEn: product.nameEn,
           descriptionKa: product.descriptionKa,
           descriptionEn: product.descriptionEn,
-          basePriceCents: product.basePriceCents,
-          salePriceCents: product.salePriceCents,
-          saleStartsAt: toDateTimeLocal(product.saleStartsAt),
-          saleEndsAt: toDateTimeLocal(product.saleEndsAt),
-          currency: product.currency,
+          price: product.price,
+          discountPercent: product.discountPercent ?? 0,
+          currency: "GEL",
           categoryId: product.categoryId,
           tags: product.tags,
           stock: product.stock,

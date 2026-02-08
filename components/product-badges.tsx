@@ -3,22 +3,23 @@
 import { useTranslations } from "next-intl";
 
 type Props = {
-  isSaleActive: boolean;
+  discountPercent: number;
   stock: number;
 };
 
-export function ProductBadges({ isSaleActive, stock }: Props) {
+export function ProductBadges({ discountPercent, stock }: Props) {
   const t = useTranslations("products");
+  const hasDiscount = discountPercent > 0;
 
-  if (!isSaleActive && stock > 0) {
+  if (!hasDiscount && stock > 0) {
     return null;
   }
 
   return (
     <div className="flex flex-wrap gap-2">
-      {isSaleActive ? (
+      {hasDiscount ? (
         <span className="rounded-full bg-warning/20 px-2 py-1 text-xs font-medium text-warning">
-          {t("onSale")}
+          -{discountPercent}%
         </span>
       ) : null}
       {stock <= 0 ? (

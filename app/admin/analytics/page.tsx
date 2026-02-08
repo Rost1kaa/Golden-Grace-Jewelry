@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { AdminCharts } from "@/components/admin/charts";
 import { db } from "@/lib/db";
@@ -15,7 +15,6 @@ type Props = {
 
 export default async function AnalyticsPage({ searchParams }: Props) {
   const t = await getTranslations("admin");
-  const locale = await getLocale();
 
   const preset = searchParams?.preset === "30d" ? "30d" : "7d";
   const currency = searchParams?.currency || undefined;
@@ -42,8 +41,6 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   ]);
 
   const currencyOptions = currencies.map((row) => row.currency);
-  const selectedCurrency = currency ?? currencyOptions[0] ?? "GEL";
-
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-semibold">{t("analytics")}</h1>
@@ -85,8 +82,6 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         revenueByDay={revenueByDay}
         ordersByDay={ordersByDay}
         topProducts={topProducts}
-        locale={locale}
-        currency={selectedCurrency}
       />
     </div>
   );

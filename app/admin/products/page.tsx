@@ -4,11 +4,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import {
   deleteProductAction,
   toggleProductActiveAction,
-  toggleProductSaleAction,
   updateProductStockAction,
 } from "@/app/admin/actions";
 import { db } from "@/lib/db";
-import { formatCurrency, isSaleActive } from "@/lib/pricing";
+import { formatPrice, getFinalPriceTetri } from "@/lib/pricing";
 
 type Props = {
   searchParams?: {
@@ -68,13 +67,14 @@ export default async function AdminProductsPage({ searchParams }: Props) {
               <th className="px-3 py-2">{t("price")}</th>
               <th className="px-3 py-2">{t("stock")}</th>
               <th className="px-3 py-2">{t("isActive")}</th>
-              <th className="px-3 py-2">{t("onSale")}</th>
+              <th className="px-3 py-2">{t("discountPercent")}</th>
               <th className="px-3 py-2">{t("actions")}</th>
             </tr>
           </thead>
           <tbody>
             {products.map((product) => {
-              const onSale = isSaleActive(product);
+              const discountPercent = product.discountPercent ?? 0;
+              const finalPrice = getFinalPriceTetri(product.price, discountPercent);
               const displayName = locale === "ka" ? product.nameKa : product.nameEn;
               return (
                 <tr key={product.id} className="border-b last:border-b-0">
@@ -84,7 +84,14 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   </td>
                   <td className="px-3 py-2">{locale === "ka" ? product.category.nameKa : product.category.nameEn}</td>
                   <td className="px-3 py-2">
-                    {formatCurrency(product.basePriceCents, product.currency, locale)}
+                    {discountPercent > 0 ? (
+                      <div className="flex flex-col">
+                        <span className="text-xs text-foreground/60 line-through">{formatPrice(product.price)}</span>
+                        <span className="font-medium">{formatPrice(finalPrice)}</span>
+                      </div>
+                    ) : (
+                      <span>{formatPrice(product.price)}</span>
+                    )}
                   </td>
                   <td className="px-3 py-2">
                     <form action={updateProductStockAction} className="flex items-center gap-2">
@@ -116,17 +123,11 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     </form>
                   </td>
                   <td className="px-3 py-2">
-                    <form action={toggleProductSaleAction}>
-                      <input type="hidden" name="productId" value={product.id} />
-                      <button
-                        type="submit"
-                        className={`rounded px-2 py-1 text-xs ${
-                          onSale ? "bg-warning/20 text-warning" : "bg-muted text-foreground/70"
-                        }`}
-                      >
-                        {onSale ? t("onSale") : t("off")}
-                      </button>
-                    </form>
+                    {discountPercent > 0 ? (
+                      <span className="rounded bg-warning/20 px-2 py-1 text-xs text-warning">-{discountPercent}%</span>
+                    ) : (
+                      <span className="rounded bg-muted px-2 py-1 text-xs text-foreground/70">0%</span>
+                    )}
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex flex-wrap gap-2">

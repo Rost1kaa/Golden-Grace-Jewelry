@@ -84,8 +84,6 @@ export default async function AdminDashboardPage() {
         revenueByDay={revenueByDay}
         ordersByDay={ordersByDay}
         topProducts={topProducts}
-        locale={locale}
-        currency={defaultCurrency}
       />
     </div>
   );

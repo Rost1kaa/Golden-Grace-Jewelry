@@ -32,10 +32,8 @@ export const productInputSchema = z
     nameEn: z.string().min(2).max(160),
     descriptionKa: z.string().min(8),
     descriptionEn: z.string().min(8),
-    basePriceCents: z.number().int().positive(),
-    salePriceCents: z.number().int().positive().nullable(),
-    saleStartsAt: z.date().nullable(),
-    saleEndsAt: z.date().nullable(),
+    price: z.number().int().positive(),
+    discountPercent: z.number().int().min(0).max(100).default(0),
     currency: z.string().min(3).max(3),
     categoryId: z.string().min(1),
     tags: z.array(z.string().min(1)).default([]),
@@ -43,22 +41,6 @@ export const productInputSchema = z
     images: z.array(z.string().url()).min(1),
     isActive: z.boolean().default(true),
     isArchived: z.boolean().default(false),
-  })
-  .superRefine((value, ctx) => {
-    if (value.salePriceCents !== null && value.salePriceCents >= value.basePriceCents) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "saleMustBeLowerThanBase",
-        path: ["salePriceCents"],
-      });
-    }
-    if (value.saleStartsAt && value.saleEndsAt && value.saleStartsAt > value.saleEndsAt) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "saleStartMustBeBeforeEnd",
-        path: ["saleStartsAt"],
-      });
-    }
   });
 
 export const categoryInputSchema = z.object({

@@ -89,27 +89,25 @@ model Category {
 }
 
 model Product {
-  id             String      @id @default(cuid())
-  slug           String      @unique
-  nameKa         String
-  nameEn         String
-  descriptionKa  String
-  descriptionEn  String
-  basePriceCents Int
-  currency       String
-  categoryId     String
-  category       Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  tags           String[]
-  stock          Int         @default(0)
-  isActive       Boolean     @default(true)
-  isArchived     Boolean     @default(false)
-  images         String[]
-  salePriceCents Int?
-  saleStartsAt   DateTime?
-  saleEndsAt     DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
-  orderItems     OrderItem[]
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  nameKa          String
+  nameEn          String
+  descriptionKa   String
+  descriptionEn   String
+  price           Int         @map("basePriceCents")
+  discountPercent Int?        @default(0)
+  currency        String      @default("GEL")
+  categoryId      String
+  category        Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  tags            String[]
+  stock           Int         @default(0)
+  isActive        Boolean     @default(true)
+  isArchived      Boolean     @default(false)
+  images          String[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  orderItems      OrderItem[]
 
   @@index([isActive, isArchived, stock])
   @@index([categoryId])

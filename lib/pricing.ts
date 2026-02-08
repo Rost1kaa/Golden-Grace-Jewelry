@@ -1,75 +1,53 @@
 import type { Product } from "@prisma/client";
 
-import { asDate } from "@/lib/utils";
+type DiscountShape = Pick<Product, "price" | "discountPercent">;
 
-type SaleShape = Pick<
-  Product,
-  "basePriceCents" | "salePriceCents" | "saleStartsAt" | "saleEndsAt"
->;
-
-type SaleInput = {
-  basePriceCents: number;
-  salePriceCents: number | null;
-  saleStartsAt: Date | null;
-  saleEndsAt: Date | null;
-};
-
-export function validateSaleConfiguration(input: SaleInput) {
-  const errors: string[] = [];
-
-  if (
-    input.salePriceCents !== null &&
-    input.salePriceCents >= input.basePriceCents
-  ) {
-    errors.push("saleMustBeLowerThanBase");
+export function normalizeDiscountPercent(discountPercent: number | null | undefined) {
+  if (!Number.isFinite(discountPercent)) {
+    return 0;
   }
-
-  if (input.salePriceCents !== null && input.salePriceCents <= 0) {
-    errors.push("salePriceMustBePositive");
-  }
-
-  if (input.saleStartsAt && input.saleEndsAt && input.saleStartsAt > input.saleEndsAt) {
-    errors.push("saleStartMustBeBeforeEnd");
-  }
-
-  return errors;
+  return Math.min(100, Math.max(0, Math.floor(discountPercent ?? 0)));
 }
 
-export function isSaleActive(product: SaleShape, now: Date = new Date()) {
-  if (!product.salePriceCents) {
-    return false;
-  }
-
-  const starts = asDate(product.saleStartsAt);
-  const ends = asDate(product.saleEndsAt);
-
-  if (starts && now < starts) {
-    return false;
-  }
-  if (ends && now > ends) {
-    return false;
-  }
-
-  return product.salePriceCents > 0 && product.salePriceCents < product.basePriceCents;
+export function hasDiscount(discountPercent: number | null | undefined) {
+  return normalizeDiscountPercent(discountPercent) > 0;
 }
 
-export function getFinalPriceCents(product: SaleShape, now: Date = new Date()) {
-  if (isSaleActive(product, now)) {
-    return product.salePriceCents ?? product.basePriceCents;
+export function getFinalPriceTetri(priceTetri: number, discountPercent: number | null | undefined) {
+  const safePrice = Math.max(0, Math.floor(priceTetri));
+  const safeDiscount = normalizeDiscountPercent(discountPercent);
+  if (safeDiscount === 0) {
+    return safePrice;
   }
-  return product.basePriceCents;
+  return Math.max(0, Math.round(safePrice * (100 - safeDiscount) / 100));
+}
+
+export function getFinalPriceCents(product: DiscountShape) {
+  return getFinalPriceTetri(product.price, product.discountPercent);
+}
+
+export function isSaleActive(product: DiscountShape) {
+  return hasDiscount(product.discountPercent);
+}
+
+export function formatPrice(tetri: number) {
+  const amount = Math.max(0, Math.floor(tetri)) / 100;
+  const formatted = Number.isInteger(amount)
+    ? amount.toLocaleString("en-US")
+    : amount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+
+  return `${formatted} ₾`;
 }
 
 export function formatCurrency(
-  amountCents: number,
+  amountTetri: number,
   currency: string,
   locale: string = "en",
 ) {
-  return new Intl.NumberFormat(locale === "ka" ? "ka-GE" : "en-US", {
-    style: "currency",
-    currency,
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(amountCents / 100);
+  void currency;
+  void locale;
+  return formatPrice(amountTetri);
 }

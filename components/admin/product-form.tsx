@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { formatCurrency } from "@/lib/pricing";
+import { formatPrice, getFinalPriceTetri } from "@/lib/pricing";
 
 type CategoryOption = {
   id: string;
@@ -19,10 +19,8 @@ type ProductValue = {
   nameEn: string;
   descriptionKa: string;
   descriptionEn: string;
-  basePriceCents: number;
-  salePriceCents: number | null;
-  saleStartsAt: string;
-  saleEndsAt: string;
+  price: number;
+  discountPercent: number;
   currency: string;
   categoryId: string;
   tags: string[];
@@ -38,50 +36,58 @@ type Props = {
   mode: "create" | "edit";
 };
 
-function formatLariInput(cents: number | null) {
-  if (cents === null) {
-    return "";
-  }
-  const amount = cents / 100;
+function formatLariInput(tetri: number) {
+  const amount = Math.max(0, tetri) / 100;
   if (Number.isInteger(amount)) {
     return String(amount);
   }
-  return amount.toFixed(2).replace(/\.?0+$/, "");
+  return amount.toFixed(2);
 }
 
-function parseLariToCents(input: string) {
+function parseLariToTetri(input: string) {
   const normalized = input.replace(",", ".").trim();
   if (!normalized) {
     return null;
   }
+
   const amount = Number(normalized);
   if (!Number.isFinite(amount) || amount < 0) {
     return null;
   }
+
   return Math.round(amount * 100);
+}
+
+function PriceWithSubtleDecimals({ tetri }: { tetri: number }) {
+  const safeTetri = Math.max(0, Math.floor(tetri));
+  const whole = Math.floor(safeTetri / 100).toLocaleString("en-US");
+  const fraction = safeTetri % 100;
+
+  if (fraction === 0) {
+    return <>{whole} ₾</>;
+  }
+
+  return (
+    <>
+      {whole}
+      <span className="text-foreground/55">.{String(fraction).padStart(2, "0")}</span> ₾
+    </>
+  );
 }
 
 export function ProductForm({ categories, initialValue, mode }: Props) {
   const t = useTranslations("admin");
-  const locale = useLocale();
   const router = useRouter();
 
   const [value, setValue] = useState(initialValue);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const salePriceLabel = `${t("salePrice").replace(/\s*\([^)]*\)\s*$/, "")} (₾)`;
 
-  const finalPriceCents = useMemo(() => {
-    if (
-      value.salePriceCents &&
-      value.salePriceCents > 0 &&
-      value.salePriceCents < value.basePriceCents
-    ) {
-      return value.salePriceCents;
-    }
-    return value.basePriceCents;
-  }, [value.basePriceCents, value.salePriceCents]);
+  const finalPriceTetri = useMemo(
+    () => getFinalPriceTetri(value.price, value.discountPercent),
+    [value.price, value.discountPercent],
+  );
 
   async function uploadImage(file: File) {
     setUploading(true);
@@ -209,23 +215,22 @@ export function ProductForm({ categories, initialValue, mode }: Props) {
     setError(null);
     setSubmitting(true);
 
-    if (value.salePriceCents && value.salePriceCents >= value.basePriceCents) {
-      setError(t("saleValidationLower"));
+    if (value.price <= 0) {
+      setError(t("saveFailed"));
       setSubmitting(false);
       return;
     }
 
-    if (value.saleStartsAt && value.saleEndsAt && value.saleStartsAt > value.saleEndsAt) {
-      setError(t("saleValidationDates"));
+    if (value.discountPercent < 0 || value.discountPercent > 100) {
+      setError(t("saveFailed"));
       setSubmitting(false);
       return;
     }
 
     const payload = {
       ...value,
-      salePriceCents: value.salePriceCents || null,
-      saleStartsAt: value.saleStartsAt || null,
-      saleEndsAt: value.saleEndsAt || null,
+      currency: "GEL",
+      discountPercent: Math.round(value.discountPercent),
     };
 
     const endpoint =
@@ -324,63 +329,42 @@ export function ProductForm({ categories, initialValue, mode }: Props) {
             step={0.01}
             inputMode="decimal"
             className="w-full rounded-md border bg-background px-3 py-2"
-            value={formatLariInput(value.basePriceCents)}
+            value={formatLariInput(value.price)}
             onChange={(event) =>
               setValue((prev) => {
-                const cents = parseLariToCents(event.target.value);
-                return { ...prev, basePriceCents: cents && cents > 0 ? cents : 0 };
+                const parsed = parseLariToTetri(event.target.value);
+                return {
+                  ...prev,
+                  price: parsed && parsed > 0 ? parsed : 0,
+                };
               })
             }
             required
           />
         </label>
         <label className="space-y-1">
-          <span className="text-sm">{salePriceLabel}</span>
+          <span className="text-sm">{t("discountPercent")} (%)</span>
           <input
             type="number"
-            min={0.01}
-            step={0.01}
-            inputMode="decimal"
+            min={0}
+            max={100}
+            step={1}
             className="w-full rounded-md border bg-background px-3 py-2"
-            value={formatLariInput(value.salePriceCents)}
+            value={value.discountPercent}
             onChange={(event) =>
               setValue((prev) => ({
                 ...prev,
-                salePriceCents: parseLariToCents(event.target.value),
+                discountPercent: Math.max(0, Math.min(100, Number(event.target.value) || 0)),
               }))
             }
-          />
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm">{t("saleStart")}</span>
-          <input
-            type="datetime-local"
-            className="w-full rounded-md border bg-background px-3 py-2"
-            value={value.saleStartsAt}
-            onChange={(event) =>
-              setValue((prev) => ({ ...prev, saleStartsAt: event.target.value }))
-            }
-          />
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm">{t("saleEnd")}</span>
-          <input
-            type="datetime-local"
-            className="w-full rounded-md border bg-background px-3 py-2"
-            value={value.saleEndsAt}
-            onChange={(event) => setValue((prev) => ({ ...prev, saleEndsAt: event.target.value }))}
           />
         </label>
         <label className="space-y-1">
           <span className="text-sm">{t("currency")}</span>
           <input
             className="w-full rounded-md border bg-background px-3 py-2 uppercase"
-            maxLength={3}
-            value={value.currency}
-            onChange={(event) =>
-              setValue((prev) => ({ ...prev, currency: event.target.value.toUpperCase() }))
-            }
-            required
+            value="GEL"
+            readOnly
           />
         </label>
         <label className="space-y-1">
@@ -435,7 +419,12 @@ export function ProductForm({ categories, initialValue, mode }: Props) {
 
       <div className="rounded-md border bg-background p-3 text-sm">
         <p className="font-medium">{t("liveFinalPricePreview")}</p>
-        <p>{formatCurrency(finalPriceCents, value.currency, locale)}</p>
+        <p className="text-lg font-semibold">
+          <PriceWithSubtleDecimals tetri={finalPriceTetri} />
+        </p>
+        <p className="text-xs text-foreground/60">
+          {formatPrice(finalPriceTetri)}
+        </p>
       </div>
 
       <div className="space-y-3 rounded-md border p-3">

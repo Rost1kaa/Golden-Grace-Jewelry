@@ -108,6 +108,13 @@ Optional:
 - `CONTACT_EMAIL`
 - `ADMIN_EMAIL`
 
+Supabase + Vercel note:
+
+- Use the Supabase pooler connection string for `DATABASE_URL` and include `pgbouncer=true&connection_limit=1`.
+- Example format:
+  `postgresql://USER:PASSWORD@aws-REGION.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require`
+- Without those params, Prisma can fail in serverless with errors like `prepared statement "s1" already exists`.
+
 ## Auth flow notes
 
 - Registration creates account as unverified.

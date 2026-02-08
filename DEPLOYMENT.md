@@ -48,6 +48,12 @@ Add these:
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
+If you use Supabase pooler on Vercel, set `DATABASE_URL` with Prisma-safe params:
+
+- `?pgbouncer=true&connection_limit=1&sslmode=require`
+- Example:
+  `postgresql://USER:PASSWORD@aws-REGION.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require`
+
 For production domain `<your-domain.com>`:
 
 - `NEXTAUTH_URL=https://<your-domain.com>`

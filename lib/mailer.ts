@@ -45,6 +45,12 @@ function requireValidEmailAddress(value: string, errorCode: string) {
   return normalized;
 }
 
+function extractEmailAddress(value: string) {
+  const trimmed = value.trim();
+  const match = trimmed.match(/<([^>]+)>/);
+  return match?.[1]?.trim() ?? trimmed;
+}
+
 function getSmtpPort() {
   const port = Number(env.SMTP_PORT || "587");
   if (!Number.isInteger(port) || port <= 0) {
@@ -58,7 +64,31 @@ function getSmtpFrom() {
   if (!from) {
     throw new Error("SMTP_FROM_MISSING");
   }
+
+  const fromEmail = extractEmailAddress(from);
+  if (!EMAIL_ADDRESS_PATTERN.test(fromEmail)) {
+    const fallback = normalizeEmailAddress(env.SMTP_USER);
+    if (EMAIL_ADDRESS_PATTERN.test(fallback)) {
+      return fallback;
+    }
+    throw new Error("SMTP_FROM_INVALID");
+  }
+
   return from;
+}
+
+function getContactDestination() {
+  const configured = env.CONTACT_EMAIL.trim();
+  if (configured) {
+    return requireValidEmailAddress(configured, "CONTACT_EMAIL_INVALID");
+  }
+
+  const fromAddress = extractEmailAddress(getSmtpFrom());
+  if (EMAIL_ADDRESS_PATTERN.test(fromAddress)) {
+    return fromAddress;
+  }
+
+  return requireValidEmailAddress(env.SMTP_USER, "CONTACT_EMAIL_INVALID");
 }
 
 function getTransport() {
@@ -118,7 +148,8 @@ export async function sendMail({ to, subject, html, replyTo }: SendMailInput) {
       error instanceof Error &&
       (error.message === "SMTP_NOT_CONFIGURED" ||
         error.message === "SMTP_PORT_INVALID" ||
-        error.message === "SMTP_FROM_MISSING")
+        error.message === "SMTP_FROM_MISSING" ||
+        error.message === "SMTP_FROM_INVALID")
     ) {
       throw new Error("MAIL_NOT_CONFIGURED");
     }
@@ -179,7 +210,7 @@ export async function sendWelcomeEmail(
 
 export async function sendContactEmail(input: ContactEmailInput) {
   const template = getContactEmailTemplate(input);
-  const destination = requireValidEmailAddress(env.CONTACT_EMAIL, "CONTACT_EMAIL_INVALID");
+  const destination = getContactDestination();
 
   await sendMail({
     to: destination,

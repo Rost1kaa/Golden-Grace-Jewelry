@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { type EmailLocale } from "@/lib/emailTemplates";
-import { env } from "@/lib/env";
 import { sendVerificationEmail, sendWelcomeEmail } from "@/lib/mailer";
+import { getPublicSiteUrl } from "@/lib/site-url";
 import { generateVerificationCode, hashSecretValue, normalizeEmail } from "@/lib/auth-security";
 
 const VERIFICATION_EXPIRES_MINUTES = 10;
@@ -172,10 +172,8 @@ export async function verifyEmailCode(input: {
     }),
   ]);
 
-  const baseUrl = env.NEXT_PUBLIC_SITE_URL.trim();
-  const accountUrl = `${(baseUrl || "http://localhost:3000").replace(/\/$/, "")}/account`;
-
   try {
+    const accountUrl = `${getPublicSiteUrl()}/account`;
     await sendWelcomeEmail(user.email, accountUrl, input.locale ?? "en");
   } catch (error) {
     console.error("Welcome email send failed", error);

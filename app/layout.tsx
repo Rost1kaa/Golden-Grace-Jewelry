@@ -7,35 +7,39 @@ import { PageTransition } from "@/components/page-transition";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SITE_NAME, absoluteUrl, getSiteUrl } from "@/lib/seo";
+import { absoluteUrl, getSiteUrl } from "@/lib/seo";
 
 const description =
-  "Golden Grace is a modern jewelry studio blending timeless craftsmanship with everyday elegance.";
+  "Golden Grace - ოქროს მადლი. Premium jewelry crafted with timeless elegance and modern Georgian spirit.";
 const defaultImage = absoluteUrl("/logo.svg");
+const siteTitle = "Golden Grace - ოქროს მადლი";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
+    default: siteTitle,
+    template: `%s | ${siteTitle}`,
   },
   description,
+  alternates: {
+    canonical: absoluteUrl("/"),
+  },
   icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
+    icon: [{ url: "/favicon.ico" }, { url: "/favicon.png" }],
+    shortcut: [{ url: "/favicon.ico" }],
+    apple: [{ url: "/apple-touch-icon.png" }],
   },
   openGraph: {
-    title: SITE_NAME,
+    title: siteTitle,
     description,
     url: absoluteUrl("/"),
     images: [defaultImage],
-    siteName: SITE_NAME,
+    siteName: siteTitle,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_NAME,
+    title: siteTitle,
     description,
     images: [defaultImage],
   },

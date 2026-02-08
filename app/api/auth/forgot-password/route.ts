@@ -2,23 +2,10 @@ import { NextResponse } from "next/server";
 
 import { generatePasswordResetToken, hashSecretValue, normalizeEmail } from "@/lib/auth-security";
 import { db } from "@/lib/db";
-import { env } from "@/lib/env";
 import { sendPasswordResetEmail } from "@/lib/mailer";
 import { resolveRequestLocale } from "@/lib/request-locale";
 import { forgotPasswordSchema } from "@/lib/schemas/auth";
-
-function getSiteUrl() {
-  const configured = env.NEXT_PUBLIC_SITE_URL.trim();
-  if (configured) {
-    return configured.replace(/\/$/, "");
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    return "http://localhost:3000";
-  }
-
-  throw new Error("NEXT_PUBLIC_SITE_URL_MISSING");
-}
+import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
 
@@ -62,7 +49,7 @@ export async function POST(request: Request) {
       ]);
 
       const locale = resolveRequestLocale(request.headers.get("accept-language"));
-      const resetUrl = `${getSiteUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const resetUrl = `${getPublicSiteUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
       await sendPasswordResetEmail(user.email, resetUrl, locale);
     }
 

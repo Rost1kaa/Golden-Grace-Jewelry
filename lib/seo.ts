@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { env } from "@/lib/env";
 
 const fallbackSite = "http://localhost:3000";
-export const SITE_NAME = "Golden Grace";
+export const SITE_NAME = "Golden Grace - ოქროს მადლი";
 
 export function getSiteUrl() {
   return env.NEXT_PUBLIC_SITE_URL || fallbackSite;
@@ -28,10 +28,13 @@ export function createMetadata(input: MetadataInput): Metadata {
     metadataBase: new URL(getSiteUrl()),
     title: input.title,
     description: input.description,
+    alternates: {
+      canonical: url,
+    },
     icons: {
-      icon: "/logo.svg",
-      shortcut: "/logo.svg",
-      apple: "/logo.svg",
+      icon: [{ url: "/favicon.ico" }, { url: "/favicon.png" }],
+      shortcut: [{ url: "/favicon.ico" }],
+      apple: [{ url: "/apple-touch-icon.png" }],
     },
     openGraph: {
       title: input.title,

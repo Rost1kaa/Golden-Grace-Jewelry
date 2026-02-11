@@ -78,19 +78,19 @@ export default async function AboutPage() {
   ];
 
   return (
-    <div className="space-y-8">
-      <header className="rounded-2xl border bg-card p-6 sm:p-8">
+    <div className="space-y-6 sm:space-y-8">
+      <header className="rounded-2xl border bg-card p-4 sm:p-8">
         <p className="text-sm font-medium uppercase tracking-widest text-primary">{t("heroEyebrow")}</p>
-        <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("heroTitle")}</h1>
-        <p className="mt-4 max-w-3xl text-foreground/75">{t("heroDescription")}</p>
+        <h1 className="mt-2 text-2xl font-semibold sm:text-4xl">{t("heroTitle")}</h1>
+        <p className="mt-3 max-w-3xl text-sm text-foreground/75 sm:mt-4 sm:text-base">{t("heroDescription")}</p>
       </header>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">{t("aboutMeTitle")}</h2>
-        <p className="max-w-3xl text-foreground/75">{t("aboutMeStory")}</p>
+        <h2 className="text-xl font-semibold sm:text-2xl">{t("aboutMeTitle")}</h2>
+        <p className="max-w-3xl text-sm text-foreground/75 sm:text-base">{t("aboutMeStory")}</p>
         <div className="grid gap-4 md:grid-cols-3">
           {values.map((value) => (
-            <article key={value.title} className="rounded-xl border bg-card p-4">
+            <article key={value.title} className="rounded-xl border bg-card p-3.5 sm:p-4">
               <div className="mb-3 inline-flex rounded-lg bg-primary/15 p-2 text-primary">{value.icon}</div>
               <h3 className="font-medium">{value.title}</h3>
               <p className="mt-2 text-sm text-foreground/75">{value.description}</p>
@@ -99,9 +99,9 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="grid gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-[1.3fr_1fr]">
+      <section className="grid gap-5 rounded-2xl border bg-card p-4 sm:gap-6 sm:p-6 lg:grid-cols-[1.3fr_1fr]">
         <div>
-          <h2 className="text-2xl font-semibold">{t("shippingReturnsTitle")}</h2>
+          <h2 className="text-xl font-semibold sm:text-2xl">{t("shippingReturnsTitle")}</h2>
           <p className="mt-2 text-sm text-foreground/75">{t("shippingReturnsIntro")}</p>
           <div className="mt-5">
             <ShippingTimeline steps={shippingSteps} />
@@ -114,12 +114,12 @@ export default async function AboutPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold">{t("faqTitle")}</h2>
+        <h2 className="text-xl font-semibold sm:text-2xl">{t("faqTitle")}</h2>
         <FAQAccordion items={faqItems} />
       </section>
 
-      <section className="rounded-2xl border bg-card p-6 text-center">
-        <h2 className="text-2xl font-semibold">{t("ctaTitle")}</h2>
+      <section className="rounded-2xl border bg-card p-4 text-center sm:p-6">
+        <h2 className="text-xl font-semibold sm:text-2xl">{t("ctaTitle")}</h2>
         <p className="mt-2 text-sm text-foreground/75">{t("ctaBody")}</p>
         <Link href="/contact" className="mt-4 inline-flex rounded-md bg-primary px-5 py-2 text-primary-foreground">
           {t("ctaButton")}

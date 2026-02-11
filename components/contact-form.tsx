@@ -86,7 +86,7 @@ export function ContactForm() {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-6 shadow-sm">
+      <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1">
             <span className="text-sm font-medium">{t("name")}</span>
@@ -120,7 +120,7 @@ export function ContactForm() {
           <textarea
             name="message"
             required
-            className="min-h-40 w-full rounded-md border bg-background px-3 py-2"
+            className="min-h-32 w-full rounded-md border bg-background px-3 py-2 sm:min-h-40"
           />
           {errors.message ? <span className="text-xs text-danger">{errors.message}</span> : null}
         </label>
@@ -128,7 +128,7 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-60"
+          className="w-full rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-60 sm:w-auto"
         >
           {loading ? t("sending") : t("send")}
         </button>
@@ -137,7 +137,7 @@ export function ContactForm() {
       <AnimatePresence>
         {showSuccessToast ? (
           <motion.div
-            className="fixed right-4 top-24 z-50 rounded-xl border bg-card px-4 py-3 text-sm shadow-lg"
+            className="fixed left-3 right-3 top-20 z-50 rounded-xl border bg-card px-4 py-3 text-sm shadow-lg sm:left-auto sm:right-4 sm:top-24"
             initial={{ opacity: 0, y: 14, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}

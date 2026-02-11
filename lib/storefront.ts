@@ -46,6 +46,12 @@ function localizeDescription(
 export async function getCategories(locale: AppLocale) {
   const categories = await db.category.findMany({
     orderBy: { nameEn: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      nameEn: true,
+      nameKa: true,
+    },
   });
 
   return categories.map((category) => ({
@@ -59,6 +65,12 @@ export async function getCategoryFilters(locale: AppLocale): Promise<CategoryFil
   const [categories, categoryCounts] = await Promise.all([
     db.category.findMany({
       orderBy: { nameEn: "asc" },
+      select: {
+        id: true,
+        slug: true,
+        nameEn: true,
+        nameKa: true,
+      },
     }),
     db.product.groupBy({
       by: ["categoryId"],
@@ -82,7 +94,7 @@ export async function getCategoryFilters(locale: AppLocale): Promise<CategoryFil
   }));
 }
 
-export async function getFeaturedProducts(locale: AppLocale) {
+export async function getFeaturedProducts(locale: AppLocale, limit?: number) {
   const settings = await db.storeSettings.findUnique({
     where: { id: 1 },
     select: { featuredProductIds: true },
@@ -92,14 +104,35 @@ export async function getFeaturedProducts(locale: AppLocale) {
     return [];
   }
 
+  const featuredProductIds =
+    typeof limit === "number" && limit > 0
+      ? settings.featuredProductIds.slice(0, limit)
+      : settings.featuredProductIds;
+
   const products = await db.product.findMany({
     where: {
-      id: { in: settings.featuredProductIds },
+      id: { in: featuredProductIds },
       isActive: true,
       isArchived: false,
     },
-    include: {
-      category: true,
+    select: {
+      id: true,
+      slug: true,
+      nameEn: true,
+      nameKa: true,
+      descriptionEn: true,
+      descriptionKa: true,
+      images: true,
+      price: true,
+      discountPercent: true,
+      currency: true,
+      stock: true,
+      category: {
+        select: {
+          nameEn: true,
+          nameKa: true,
+        },
+      },
     },
   });
 
@@ -120,7 +153,7 @@ export async function getFeaturedProducts(locale: AppLocale) {
     categoryName: localizeValue(product.category, locale),
   }));
 
-  const featuredOrder = new Map(settings.featuredProductIds.map((id, index) => [id, index]));
+  const featuredOrder = new Map(featuredProductIds.map((id, index) => [id, index]));
   return mapped.sort((a, b) => (featuredOrder.get(a.id) ?? 999) - (featuredOrder.get(b.id) ?? 999));
 }
 
@@ -138,34 +171,63 @@ type ProductFilters = {
 export async function getProducts(filters: ProductFilters): Promise<ProductCardData[]> {
   const highlight = filters.highlight ?? "all";
 
+  const baseWhere = {
+    isActive: true,
+    isArchived: false,
+    ...(filters.categorySlug
+      ? {
+          category: { slug: filters.categorySlug },
+        }
+      : {}),
+    ...(filters.query
+      ? {
+          OR: [
+            { nameEn: { contains: filters.query, mode: "insensitive" as const } },
+            { nameKa: { contains: filters.query, mode: "insensitive" as const } },
+            { tags: { has: filters.query.toLowerCase() } },
+          ],
+        }
+      : {}),
+    ...(highlight === "best"
+      ? {
+          tags: { hasSome: ["best", "best-seller", "bestseller"] },
+        }
+      : {}),
+    ...(highlight === "sale"
+      ? {
+          discountPercent: { gt: 0 },
+        }
+      : {}),
+    ...(filters.minPriceCents !== undefined
+      ? {
+          price: { gte: filters.minPriceCents },
+        }
+      : {}),
+  };
+
   const products = await db.product.findMany({
-    where: {
-      isActive: true,
-      isArchived: false,
-      ...(filters.categorySlug
-        ? {
-            category: { slug: filters.categorySlug },
-          }
-        : {}),
-      ...(filters.query
-        ? {
-            OR: [
-              { nameEn: { contains: filters.query, mode: "insensitive" } },
-              { nameKa: { contains: filters.query, mode: "insensitive" } },
-              { tags: { has: filters.query.toLowerCase() } },
-            ],
-          }
-        : {}),
-      ...(highlight === "best"
-        ? {
-            tags: { hasSome: ["best", "best-seller", "bestseller"] },
-          }
-        : {}),
+    where: baseWhere,
+    select: {
+      id: true,
+      slug: true,
+      nameEn: true,
+      nameKa: true,
+      descriptionEn: true,
+      descriptionKa: true,
+      images: true,
+      price: true,
+      discountPercent: true,
+      currency: true,
+      stock: true,
+      createdAt: true,
+      category: {
+        select: {
+          nameEn: true,
+          nameKa: true,
+        },
+      },
     },
-    include: {
-      category: true,
-    },
-    orderBy: { createdAt: "desc" },
+    orderBy: filters.sort === "newest" || !filters.sort ? { createdAt: "desc" } : undefined,
   });
 
   const prepared = products

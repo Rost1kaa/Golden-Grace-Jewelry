@@ -170,9 +170,9 @@ export function VerifyEmailForm({ email, callbackUrl }: Props) {
   }
 
   return (
-    <form onSubmit={onVerify} className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm">
+    <form onSubmit={onVerify} className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:space-y-5 sm:p-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">{t("verifyEmailTitle")}</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("verifyEmailTitle")}</h1>
         <p className="text-sm text-foreground/70">{t("verifyEmailDescription", { email })}</p>
       </div>
 
@@ -186,7 +186,7 @@ export function VerifyEmailForm({ email, callbackUrl }: Props) {
           maxLength={6}
           value={code}
           onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-          className="w-full rounded-md border bg-background px-3 py-2 text-center text-xl tracking-[0.3em]"
+          className="w-full rounded-md border bg-background px-3 py-2 text-center text-lg tracking-[0.24em] sm:text-xl sm:tracking-[0.3em]"
           placeholder={t("verificationCodePlaceholder")}
           aria-label={t("verificationCodeLabel")}
           required

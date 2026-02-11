@@ -60,7 +60,7 @@ export default async function RootLayout({
         <Providers locale={locale} messages={messages} timeZone={timeZone}>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+            <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-4 sm:py-8">
               <PageTransition>{children}</PageTransition>
             </main>
             <SiteFooter />

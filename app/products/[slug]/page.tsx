@@ -54,14 +54,16 @@ export default async function ProductDetailPage({ params }: Props) {
   const finalPriceTetri = getFinalPriceTetri(product.price, discountPercent);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr]">
+    <div className="grid gap-6 sm:gap-10 lg:grid-cols-[1.08fr_0.92fr]">
       <div className="space-y-4">
         <ProductGallery images={product.images} alt={name} />
       </div>
 
-      <div className="space-y-5">
-        <p className="text-xs uppercase tracking-[0.22em] text-foreground/60">{categoryName}</p>
-        <h1 className="text-3xl font-semibold sm:text-4xl">{name}</h1>
+      <div className="space-y-4 sm:space-y-5">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-foreground/60 sm:text-xs sm:tracking-[0.22em]">
+          {categoryName}
+        </p>
+        <h1 className="text-2xl font-semibold sm:text-4xl">{name}</h1>
 
         <ProductBadges discountPercent={discountPercent} stock={product.stock} />
 
@@ -69,21 +71,26 @@ export default async function ProductDetailPage({ params }: Props) {
           {product.stock > 0 ? t("stockStatusIn", { count: product.stock }) : t("stockStatusOut")}
         </p>
 
-        <div className="space-y-1 rounded-2xl border border-foreground/10 bg-card/80 p-4">
+        <div className="space-y-1 rounded-2xl border border-foreground/10 bg-card/80 p-3 sm:p-4">
           {discountPercent > 0 ? (
             <p className="text-sm text-foreground/55 line-through">
               {formatCurrency(product.price, product.currency, locale)}
             </p>
           ) : null}
-          <p className="text-3xl font-semibold">{formatCurrency(finalPriceTetri, product.currency, locale)}</p>
+          <p className="text-2xl font-semibold sm:text-3xl">
+            {formatCurrency(finalPriceTetri, product.currency, locale)}
+          </p>
         </div>
 
-        <p className="leading-7 text-foreground/85">{description}</p>
+        <p className="text-sm leading-6 text-foreground/85 sm:text-base sm:leading-7">{description}</p>
 
         {product.tags.length ? (
           <div className="flex flex-wrap gap-2">
             {product.tags.map((tag) => (
-              <span key={tag} className="rounded-full border border-foreground/15 bg-background/70 px-3 py-1 text-xs text-foreground/70">
+              <span
+                key={tag}
+                className="rounded-full border border-foreground/15 bg-background/70 px-2.5 py-1 text-[11px] text-foreground/70 sm:px-3 sm:text-xs"
+              >
                 #{tag}
               </span>
             ))}

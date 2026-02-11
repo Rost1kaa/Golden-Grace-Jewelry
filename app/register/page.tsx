@@ -40,7 +40,7 @@ export default async function RegisterPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-md">
-      <p className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-xs text-foreground/70">
+      <p className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-[11px] text-foreground/70 sm:text-xs">
         {t("verificationCodeSendNote")}
       </p>
       <RegisterForm callbackUrl={callbackUrl} />

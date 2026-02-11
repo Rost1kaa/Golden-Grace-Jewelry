@@ -18,15 +18,15 @@ export default async function ContactPage() {
   const settings = await db.storeSettings.findUnique({ where: { id: 1 } });
 
   return (
-    <section className="space-y-6">
-      <header className="rounded-2xl border bg-card p-6">
-        <h1 className="text-3xl font-semibold">{t("title")}</h1>
-        <p className="mt-3 max-w-2xl text-foreground/75">{t("description")}</p>
+    <section className="space-y-5 sm:space-y-6">
+      <header className="rounded-2xl border bg-card p-4 sm:p-6">
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
+        <p className="mt-3 max-w-2xl text-sm text-foreground/75 sm:text-base">{t("description")}</p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[2fr_1fr]">
         <ContactForm />
-        <aside className="space-y-4 rounded-2xl border bg-card p-6">
+        <aside className="space-y-3 rounded-2xl border bg-card p-4 sm:space-y-4 sm:p-6">
           <h2 className="text-lg font-semibold">{t("directContactTitle")}</h2>
           <p className="text-sm text-foreground/70">{t("directContactDescription")}</p>
           <p className="rounded-md border bg-background px-3 py-2 text-sm font-medium">

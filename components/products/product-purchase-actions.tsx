@@ -91,9 +91,11 @@ export function ProductPurchaseActions({ product, initialIsAuthenticated }: Prop
   }
 
   return (
-    <div className="space-y-4 rounded-2xl border border-foreground/10 bg-card/95 p-4">
+    <div className="space-y-3 rounded-2xl border border-foreground/10 bg-card/95 p-3 sm:space-y-4 sm:p-4">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm font-medium uppercase tracking-[0.16em] text-foreground/65">{t("quantity")}</p>
+        <p className="text-xs font-medium uppercase tracking-[0.14em] text-foreground/65 sm:text-sm sm:tracking-[0.16em]">
+          {t("quantity")}
+        </p>
         <div className="inline-flex items-center rounded-full border border-foreground/15 bg-background/80 p-1">
           <button
             type="button"
@@ -104,7 +106,11 @@ export function ProductPurchaseActions({ product, initialIsAuthenticated }: Prop
           >
             <Minus className="h-4 w-4" />
           </button>
-          <span className="min-w-10 text-center text-base font-medium" aria-live="polite" aria-label={t("quantitySelectedAria", { quantity })}>
+          <span
+            className="min-w-9 text-center text-sm font-medium sm:min-w-10 sm:text-base"
+            aria-live="polite"
+            aria-label={t("quantitySelectedAria", { quantity })}
+          >
             {quantity}
           </span>
           <button
@@ -121,12 +127,12 @@ export function ProductPurchaseActions({ product, initialIsAuthenticated }: Prop
 
       {outOfStock ? <p className="text-sm font-medium text-danger">{t("outOfStock")}</p> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
         <button
           type="button"
           onClick={handleBuyNow}
           disabled={outOfStock || submittingBuyNow}
-          className="rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-55"
+          className="rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-55 sm:px-5 sm:py-3"
           aria-label={t("buyNowAria", { name: product.name })}
         >
           {t("buyNow")}
@@ -135,7 +141,7 @@ export function ProductPurchaseActions({ product, initialIsAuthenticated }: Prop
           type="button"
           onClick={handleAddToCart}
           disabled={outOfStock || submittingBuyNow}
-          className="rounded-full border border-foreground/20 bg-background/80 px-5 py-3 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-55"
+          className="rounded-full border border-foreground/20 bg-background/80 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-55 sm:px-5 sm:py-3"
           aria-label={t("addToCartAria", { name: product.name })}
         >
           {added ? t("addedToCart") : t("addToCart")}

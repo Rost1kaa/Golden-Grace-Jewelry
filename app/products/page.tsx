@@ -60,8 +60,12 @@ export async function generateMetadata() {
 }
 
 export default async function ProductsPage({ searchParams }: Props) {
-  const t = await getTranslations("products");
-  const locale = (await getLocale()) as AppLocale;
+  const [t, tc, locale] = await Promise.all([
+    getTranslations("products"),
+    getTranslations("common"),
+    getLocale(),
+  ]);
+  const typedLocale = locale as AppLocale;
 
   const category = getParamValue(searchParams?.category);
   const query = getParamValue(searchParams?.query)?.trim() || undefined;
@@ -71,9 +75,9 @@ export default async function ProductsPage({ searchParams }: Props) {
   const sort = parseSort(getParamValue(searchParams?.sort));
 
   const [categories, products] = await Promise.all([
-    getCategoryFilters(locale),
+    getCategoryFilters(typedLocale),
     getProducts({
-      locale,
+      locale: typedLocale,
       categorySlug: category || undefined,
       query,
       minPriceCents: typeof minPrice === "number" ? Math.round(minPrice * 100) : undefined,
@@ -93,14 +97,19 @@ export default async function ProductsPage({ searchParams }: Props) {
     { id: "p6", label: "₾650+", minPrice: 650, maxPrice: undefined },
   ];
 
+  const productCardLabels = {
+    noImage: tc("noImage"),
+    viewProduct: t("viewProduct"),
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
+        <h1 className="text-2xl font-semibold sm:text-4xl">{t("title")}</h1>
         <p className="text-sm text-foreground/70">{t("resultsCount", { count: products.length })}</p>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
+      <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-[280px_1fr]">
         <ProductsFilters
           categories={categories}
           state={{
@@ -114,8 +123,8 @@ export default async function ProductsPage({ searchParams }: Props) {
           pricePresets={pricePresets}
         />
 
-        <div className="space-y-5">
-          <form className="grid gap-3 rounded-2xl border border-foreground/10 bg-card/90 p-4 shadow-sm sm:grid-cols-[1fr_220px_auto]">
+        <div className="content-auto space-y-4 sm:space-y-5">
+          <form className="grid gap-2.5 rounded-2xl border border-foreground/10 bg-card/90 p-3 shadow-sm sm:grid-cols-[1fr_220px_auto] sm:gap-3 sm:p-4">
             <input
               name="query"
               defaultValue={query}
@@ -150,8 +159,8 @@ export default async function ProductsPage({ searchParams }: Props) {
             </button>
           </form>
 
-          {products.length === 0 ? (
-            <div className="rounded-2xl border border-foreground/10 bg-card/80 p-8 text-center">
+            {products.length === 0 ? (
+            <div className="rounded-2xl border border-foreground/10 bg-card/80 p-6 text-center sm:p-8">
               <p className="text-foreground/70">{t("noResults")}</p>
               <Link
                 href="/products"
@@ -163,7 +172,15 @@ export default async function ProductsPage({ searchParams }: Props) {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {products.map((product) => (
-                <ProductCard key={product.id} product={product} locale={locale} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  locale={typedLocale}
+                  labels={{
+                    ...productCardLabels,
+                    viewProductAria: t("viewProductAria", { name: product.name }),
+                  }}
+                />
               ))}
             </div>
           )}

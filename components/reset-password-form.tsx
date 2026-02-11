@@ -101,9 +101,9 @@ export function ResetPasswordForm({ token }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:space-y-5 sm:p-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold">{t("resetPasswordTitle")}</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("resetPasswordTitle")}</h1>
         <p className="text-sm text-foreground/70">{t("resetPasswordDescription")}</p>
       </div>
 

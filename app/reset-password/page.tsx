@@ -34,7 +34,7 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
   const token = searchParams?.token?.trim();
   if (!token) {
     return (
-      <div className="mx-auto max-w-md rounded-2xl border bg-card p-6">
+      <div className="mx-auto max-w-md rounded-2xl border bg-card p-4 sm:p-6">
         <p className="text-sm text-danger">{t("invalidOrExpiredResetToken")}</p>
         <Link href="/forgot-password" className="mt-4 inline-flex text-sm text-primary">
           {t("forgotPassword")}

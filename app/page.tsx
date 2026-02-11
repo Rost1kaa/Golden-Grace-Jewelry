@@ -31,13 +31,19 @@ export async function generateMetadata() {
 const categoryIcons: LucideIcon[] = [Gem, Sparkles, Star, Gift];
 
 export default async function HomePage() {
-  const t = await getTranslations("home");
   const locale = (await getLocale()) as AppLocale;
-
-  const [featuredProducts, categories] = await Promise.all([
-    getFeaturedProducts(locale),
+  const [tHome, tCommon, tProducts, featuredProducts, categories] = await Promise.all([
+    getTranslations("home"),
+    getTranslations("common"),
+    getTranslations("products"),
+    getFeaturedProducts(locale, 8),
     getCategories(locale),
   ]);
+
+  const productCardLabels = {
+    noImage: tCommon("noImage"),
+    viewProduct: tProducts("viewProduct"),
+  };
 
   const spotlightProducts = featuredProducts.slice(0, 8);
   const promoTiles = [
@@ -68,41 +74,46 @@ export default async function HomePage() {
   ] as const;
 
   return (
-    <div className="space-y-12 sm:space-y-16">
-      <section className="relative min-h-[420px] overflow-hidden rounded-[2rem] sm:min-h-[520px]">
+    <div className="space-y-8 sm:space-y-12 lg:space-y-16">
+      <section className="relative min-h-[360px] overflow-hidden rounded-3xl sm:min-h-[520px]">
         <Image
           src="/hero.jpg"
-          alt={t("heroImageAlt")}
+          alt={tHome("heroImageAlt")}
           fill
           sizes="100vw"
           priority
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
-        <div className="relative flex h-full min-h-[420px] max-w-2xl flex-col justify-end gap-4 p-6 text-white sm:min-h-[520px] sm:p-12">
-          <p className="inline-flex w-fit rounded-full border border-white/30 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.28em]">
+        <div className="relative flex h-full min-h-[360px] max-w-2xl flex-col justify-end gap-3 p-4 text-white sm:min-h-[520px] sm:gap-4 sm:p-12">
+          <p className="inline-flex w-fit rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] sm:px-4 sm:text-xs sm:tracking-[0.28em]">
             Golden Grace
           </p>
-          <h1 className="text-4xl font-semibold leading-tight sm:text-6xl">{t("title")}</h1>
-          <p className="max-w-xl text-sm text-white/85 sm:text-base">{t("subtitle")}</p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/products" className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
-              {t("shopNow")}
+          <h1 className="text-3xl font-semibold leading-tight sm:text-6xl">{tHome("title")}</h1>
+          <p className="max-w-xl text-sm text-white/85 sm:text-base">{tHome("subtitle")}</p>
+          <div className="flex flex-wrap gap-2.5 pt-1 sm:gap-3 sm:pt-2">
+            <Link
+              href="/products"
+              className="rounded-full bg-primary px-5 py-2.5 text-xs font-medium text-primary-foreground sm:px-6 sm:py-3 sm:text-sm"
+            >
+              {tHome("shopNow")}
             </Link>
             <Link
               href="#shop-by-categories"
-              className="rounded-full border border-white/60 bg-black/20 px-6 py-3 text-sm font-medium text-white backdrop-blur"
+              className="rounded-full border border-white/60 bg-black/20 px-5 py-2.5 text-xs font-medium text-white backdrop-blur sm:px-6 sm:py-3 sm:text-sm"
             >
-              {t("exploreCategories")}
+              {tHome("exploreCategories")}
             </Link>
           </div>
         </div>
       </section>
 
-      <section id="shop-by-categories" className="space-y-5">
-        <h2 className="text-2xl font-semibold sm:text-3xl">{t("shopByCategories")}</h2>
+      <section id="shop-by-categories" className="content-auto space-y-4 sm:space-y-5">
+        <h2 className="text-xl font-semibold sm:text-3xl">{tHome("shopByCategories")}</h2>
         {categories.length === 0 ? (
-          <p className="rounded-2xl border border-foreground/10 bg-card/70 p-6 text-foreground/70">{t("categoriesEmpty")}</p>
+          <p className="rounded-2xl border border-foreground/10 bg-card/70 p-5 text-foreground/70 sm:p-6">
+            {tHome("categoriesEmpty")}
+          </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((category, index) => {
@@ -111,12 +122,12 @@ export default async function HomePage() {
                 <Link
                   key={category.id}
                   href={`/products?category=${category.slug}`}
-                  className="group flex items-center gap-3 rounded-2xl border border-foreground/10 bg-card/80 p-4 shadow-sm transition-colors hover:bg-muted/60"
+                  className="group flex items-center gap-3 rounded-2xl border border-foreground/10 bg-card/80 p-3.5 shadow-sm transition-colors hover:bg-muted/60 sm:p-4"
                 >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" />
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-10 sm:w-10">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
-                  <span className="font-medium">{category.name}</span>
+                  <span className="text-sm font-medium sm:text-base">{category.name}</span>
                 </Link>
               );
             })}
@@ -124,26 +135,26 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="space-y-5">
-        <h2 className="text-2xl font-semibold sm:text-3xl">{t("discoverMore")}</h2>
+      <section className="content-auto space-y-4 sm:space-y-5">
+        <h2 className="text-xl font-semibold sm:text-3xl">{tHome("discoverMore")}</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {promoTiles.map((tile) => (
-            <article key={tile.key} className="group relative min-h-[280px] overflow-hidden rounded-2xl">
+            <article key={tile.key} className="group relative min-h-[230px] overflow-hidden rounded-2xl sm:min-h-[280px]">
               <Image
                 src={tile.image}
-                alt={t(`${tile.key}ImageAlt`)}
+                alt={tHome(`${tile.key}ImageAlt`)}
                 fill
                 sizes="(min-width: 768px) 33vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 space-y-3 p-5 text-white">
-                <h3 className="text-xl font-semibold">{t(`${tile.key}Title`)}</h3>
+              <div className="absolute inset-x-0 bottom-0 space-y-2.5 p-4 text-white sm:space-y-3 sm:p-5">
+                <h3 className="text-lg font-semibold sm:text-xl">{tHome(`${tile.key}Title`)}</h3>
                 <Link
                   href={tile.href}
-                  className="inline-flex rounded-full border border-white/50 px-4 py-2 text-sm font-medium backdrop-blur-sm"
+                  className="inline-flex rounded-full border border-white/50 px-3.5 py-2 text-xs font-medium backdrop-blur-sm sm:px-4 sm:text-sm"
                 >
-                  {t(`${tile.key}Cta`)}
+                  {tHome(`${tile.key}Cta`)}
                 </Link>
               </div>
             </article>
@@ -151,88 +162,106 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="space-y-4">
+      <section className="content-auto space-y-3.5 sm:space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold sm:text-3xl">{t("featuredTrending")}</h2>
+          <h2 className="text-xl font-semibold sm:text-3xl">{tHome("featuredTrending")}</h2>
           <Link href="/products" className="text-sm font-medium text-primary hover:text-primary/80">
-            {t("viewAll")}
+            {tHome("viewAll")}
           </Link>
         </div>
         {spotlightProducts.length === 0 ? (
-          <p className="rounded-2xl border border-foreground/10 bg-card/80 p-6 text-foreground/70">{t("emptyFeatured")}</p>
+          <p className="rounded-2xl border border-foreground/10 bg-card/80 p-5 text-foreground/70 sm:p-6">
+            {tHome("emptyFeatured")}
+          </p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {spotlightProducts.map((product) => (
-              <ProductCard key={product.id} product={product} locale={locale} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                locale={locale}
+                labels={{
+                  ...productCardLabels,
+                  viewProductAria: tProducts("viewProductAria", { name: product.name }),
+                }}
+              />
             ))}
           </div>
         )}
       </section>
 
-      <section className="overflow-hidden rounded-[2rem] border border-foreground/10 bg-card/85 shadow-sm">
+      <section className="content-auto overflow-hidden rounded-3xl border border-foreground/10 bg-card/85 shadow-sm">
         <div className="grid gap-0 md:grid-cols-2">
-          <div className="relative min-h-[300px] md:min-h-[420px]">
+          <div className="relative min-h-[250px] md:min-h-[420px]">
             <Image
               src={bannerImage}
-              alt={t("bannerImageAlt")}
+              alt={tHome("bannerImageAlt")}
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover"
             />
           </div>
-          <div className="flex flex-col justify-center gap-4 p-8 sm:p-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/60">{t("bannerEyebrow")}</p>
-            <h2 className="text-3xl font-semibold leading-tight">{t("bannerTitle")}</h2>
-            <p className="text-foreground/75">{t("bannerDescription")}</p>
-            <Link href="/products?highlight=sale" className="mt-2 inline-flex w-fit rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
-              {t("bannerCta")}
+          <div className="flex flex-col justify-center gap-3 p-5 sm:gap-4 sm:p-12">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/60 sm:text-xs sm:tracking-[0.2em]">
+              {tHome("bannerEyebrow")}
+            </p>
+            <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">{tHome("bannerTitle")}</h2>
+            <p className="text-sm text-foreground/75 sm:text-base">{tHome("bannerDescription")}</p>
+            <Link
+              href="/products?highlight=sale"
+              className="mt-1 inline-flex w-fit rounded-full bg-primary px-5 py-2.5 text-xs font-medium text-primary-foreground sm:mt-2 sm:px-6 sm:py-3 sm:text-sm"
+            >
+              {tHome("bannerCta")}
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="grid gap-3 rounded-2xl border border-foreground/10 bg-card/80 p-5 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="content-auto grid gap-2.5 rounded-2xl border border-foreground/10 bg-card/80 p-4 sm:grid-cols-2 sm:gap-3 sm:p-5 lg:grid-cols-4">
         {benefits.map(({ key, icon: Icon }) => (
-          <article key={key} className="flex items-start gap-3 rounded-xl bg-background/60 p-4">
-            <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <article key={key} className="flex items-start gap-2.5 rounded-xl bg-background/60 p-3 sm:gap-3 sm:p-4">
+            <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary sm:h-9 sm:w-9">
               <Icon className="h-4 w-4" />
             </span>
             <div>
-              <h3 className="font-medium">{t(`benefits.${key}.title`)}</h3>
-              <p className="text-sm text-foreground/65">{t(`benefits.${key}.description`)}</p>
+              <h3 className="text-sm font-medium sm:text-base">{tHome(`benefits.${key}.title`)}</h3>
+              <p className="text-xs text-foreground/65 sm:text-sm">{tHome(`benefits.${key}.description`)}</p>
             </div>
           </article>
         ))}
       </section>
 
       <BrandExperienceSection
-        headline={t("brandExperience.headline")}
-        subheadline={t("brandExperience.subheadline")}
+        headline={tHome("brandExperience.headline")}
+        subheadline={tHome("brandExperience.subheadline")}
         bulletPoints={[
-          t("brandExperience.bullets.premiumGiftBox"),
-          t("brandExperience.bullets.elegantBrandedBag"),
-          t("brandExperience.bullets.specialMoments"),
+          tHome("brandExperience.bullets.premiumGiftBox"),
+          tHome("brandExperience.bullets.elegantBrandedBag"),
+          tHome("brandExperience.bullets.specialMoments"),
         ]}
-        ctaLabel={t("brandExperience.cta")}
-        imageAlt={t("brandExperience.imageAlt")}
+        ctaLabel={tHome("brandExperience.cta")}
+        imageAlt={tHome("brandExperience.imageAlt")}
       />
 
-      <section className="rounded-[2rem] border border-foreground/10 bg-gradient-to-r from-card via-card to-muted/50 p-8 shadow-sm sm:p-10">
+      <section className="content-auto rounded-3xl border border-foreground/10 bg-gradient-to-r from-card via-card to-muted/50 p-5 shadow-sm sm:p-10">
         <div className="mx-auto max-w-2xl space-y-4 text-center">
-          <h2 className="text-2xl font-semibold sm:text-3xl">{t("newsletterTitle")}</h2>
-          <p className="text-foreground/70">{t("newsletterDescription")}</p>
+          <h2 className="text-xl font-semibold sm:text-3xl">{tHome("newsletterTitle")}</h2>
+          <p className="text-sm text-foreground/70 sm:text-base">{tHome("newsletterDescription")}</p>
           <form className="mx-auto flex max-w-xl flex-col gap-3 sm:flex-row" action="#">
             <label htmlFor="newsletter-email" className="sr-only">
-              {t("newsletterPlaceholder")}
+              {tHome("newsletterPlaceholder")}
             </label>
             <input
               id="newsletter-email"
               type="email"
-              placeholder={t("newsletterPlaceholder")}
-              className="w-full rounded-full border border-foreground/20 bg-background px-5 py-3 text-sm"
+              placeholder={tHome("newsletterPlaceholder")}
+              className="w-full rounded-full border border-foreground/20 bg-background px-4 py-2.5 text-sm sm:px-5 sm:py-3"
             />
-            <button type="submit" className="rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground">
-              {t("newsletterCta")}
+            <button
+              type="submit"
+              className="rounded-full bg-primary px-5 py-2.5 text-xs font-medium text-primary-foreground sm:px-6 sm:py-3 sm:text-sm"
+            >
+              {tHome("newsletterCta")}
             </button>
           </form>
         </div>

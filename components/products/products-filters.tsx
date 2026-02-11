@@ -190,7 +190,7 @@ export function ProductsFilters({ categories, state, pricePresets }: Props) {
     <>
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium lg:hidden"
+        className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-3 py-2 text-xs font-medium sm:px-4 sm:text-sm lg:hidden"
         onClick={() => setIsOpen(true)}
         aria-controls="products-filter-drawer"
         aria-expanded={isOpen}
@@ -199,7 +199,7 @@ export function ProductsFilters({ categories, state, pricePresets }: Props) {
         {t("filters")}
       </button>
 
-      <aside className="sticky top-24 hidden h-fit rounded-2xl border border-foreground/10 bg-card/90 p-5 shadow-sm lg:block">
+      <aside className="sticky top-24 hidden h-fit rounded-2xl border border-foreground/10 bg-card/90 p-4 shadow-sm lg:block">
         <SidebarContent />
       </aside>
 
@@ -214,7 +214,7 @@ export function ProductsFilters({ categories, state, pricePresets }: Props) {
         <aside
           id="products-filter-drawer"
           className={cn(
-            "ml-auto h-full w-full max-w-sm overflow-y-auto bg-background p-5 shadow-2xl transition-transform",
+            "ml-auto h-full w-full max-w-sm overflow-y-auto bg-background p-4 shadow-2xl transition-transform",
             isOpen ? "translate-x-0" : "translate-x-full",
           )}
           role="dialog"
@@ -222,7 +222,7 @@ export function ProductsFilters({ categories, state, pricePresets }: Props) {
           aria-label={t("filters")}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t("filters")}</h2>
             <button
               type="button"

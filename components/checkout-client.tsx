@@ -90,9 +90,9 @@ export function CheckoutClient({ locale, initialEmail }: Props) {
   const currency = items[0]?.currency ?? "GEL";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <form onSubmit={onSubmit} className="space-y-4 rounded-xl border bg-card p-6">
-        <h1 className="text-3xl font-semibold">{t("title")}</h1>
+    <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1fr_320px]">
+      <form onSubmit={onSubmit} className="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+        <h1 className="text-2xl font-semibold sm:text-3xl">{t("title")}</h1>
         <div className="grid gap-4 md:grid-cols-2">
           <label className="space-y-1">
             <span className="text-sm">{t("email")}</span>
@@ -142,7 +142,7 @@ export function CheckoutClient({ locale, initialEmail }: Props) {
           {submitting ? t("redirecting") : t("payWithStripe")}
         </button>
       </form>
-      <aside className="h-fit rounded-xl border bg-card p-4">
+      <aside className="h-fit rounded-xl border bg-card p-4 sm:p-5">
         <h2 className="text-lg font-semibold">{t("summary")}</h2>
         <ul className="mt-3 space-y-2 text-sm">
           {items.map((item) => (

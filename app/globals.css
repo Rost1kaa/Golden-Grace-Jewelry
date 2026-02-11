@@ -38,12 +38,19 @@ body {
     radial-gradient(circle at 15% -10%, hsl(var(--primary) / 0.12), transparent 36%),
     radial-gradient(circle at 85% 0%, hsl(var(--border) / 0.5), transparent 28%);
   background-attachment: fixed;
+  -webkit-text-size-adjust: 100%;
 }
 
 .dark body {
   background-image:
     radial-gradient(circle at 15% -10%, hsl(var(--primary) / 0.22), transparent 42%),
     radial-gradient(circle at 85% 0%, hsl(var(--muted) / 0.7), transparent 32%);
+}
+
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
 }
 
 a {
@@ -55,4 +62,11 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   @apply outline-none ring-2 ring-primary/40 ring-offset-2 ring-offset-background;
+}
+
+@layer utilities {
+  .content-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 700px;
+  }
 }

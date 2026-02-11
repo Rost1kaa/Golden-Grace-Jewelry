@@ -22,7 +22,7 @@ type ButtonProps = SharedProps &
 
 export function NavIconButton(props: LinkProps | ButtonProps) {
   const baseClassName =
-    "relative inline-flex h-10 w-10 items-center justify-center rounded-full border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    "relative inline-flex h-9 w-9 items-center justify-center rounded-full border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-10 sm:w-10";
 
   if (props.href) {
     return (

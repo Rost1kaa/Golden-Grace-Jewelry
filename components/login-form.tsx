@@ -40,6 +40,14 @@ export function LoginForm({ callbackUrl, status }: Props) {
     if (normalizedError.includes("EMAIL_NOT_VERIFIED")) {
       return t("emailNotVerified");
     }
+    const lockoutMatch = normalizedError.match(/LOGIN_LOCKED_(\d+)/);
+    if (lockoutMatch) {
+      const remainingSeconds = Number(lockoutMatch[1]);
+      if (Number.isFinite(remainingSeconds) && remainingSeconds > 0) {
+        return `Too many failed attempts. Try again in ${remainingSeconds}s.`;
+      }
+      return "Too many failed attempts. Try again soon.";
+    }
     return t("invalidCredentials");
   }
 

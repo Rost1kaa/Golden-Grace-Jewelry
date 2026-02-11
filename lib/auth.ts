@@ -11,6 +11,49 @@ import { linkOrdersToUserByEmail } from "@/lib/orders";
 import { resolveRequestLocale } from "@/lib/request-locale";
 import { loginSchema } from "@/lib/schemas/auth";
 
+const DEFAULT_LOGIN_MAX_ATTEMPTS = 5;
+const DEFAULT_LOGIN_LOCKOUT_BASE_SECONDS = 30;
+const DEFAULT_LOGIN_LOCKOUT_MAX_SECONDS = 900;
+
+function parsePositiveInteger(rawValue: string, fallback: number) {
+  const parsed = Number.parseInt(rawValue, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return fallback;
+  }
+  return parsed;
+}
+
+const LOGIN_MAX_ATTEMPTS = parsePositiveInteger(
+  env.AUTH_LOGIN_MAX_ATTEMPTS,
+  DEFAULT_LOGIN_MAX_ATTEMPTS,
+);
+const LOGIN_LOCKOUT_BASE_SECONDS = parsePositiveInteger(
+  env.AUTH_LOGIN_LOCKOUT_BASE_SECONDS,
+  DEFAULT_LOGIN_LOCKOUT_BASE_SECONDS,
+);
+const LOGIN_LOCKOUT_MAX_SECONDS = parsePositiveInteger(
+  env.AUTH_LOGIN_LOCKOUT_MAX_SECONDS,
+  DEFAULT_LOGIN_LOCKOUT_MAX_SECONDS,
+);
+
+function resolveLockoutDurationSeconds(lockoutLevel: number) {
+  const normalizedLevel = Math.max(lockoutLevel, 1);
+  const durationSeconds =
+    LOGIN_LOCKOUT_BASE_SECONDS * 2 ** (normalizedLevel - 1);
+  return Math.min(durationSeconds, LOGIN_LOCKOUT_MAX_SECONDS);
+}
+
+function getRemainingLockoutSeconds(lockoutUntil: Date | null, now: Date) {
+  if (!lockoutUntil) {
+    return 0;
+  }
+  return Math.max(0, Math.ceil((lockoutUntil.getTime() - now.getTime()) / 1000));
+}
+
+function getLockoutErrorCode(seconds: number) {
+  return `LOGIN_LOCKED_${Math.max(1, Math.ceil(seconds))}`;
+}
+
 export const authOptions: AuthOptions = {
   secret: env.NEXTAUTH_SECRET || undefined,
   session: {
@@ -77,12 +120,62 @@ export const authOptions: AuthOptions = {
           return null;
         }
 
+        const now = new Date();
+        const remainingLockoutSeconds = getRemainingLockoutSeconds(
+          user.loginLockoutUntil,
+          now,
+        );
+        if (remainingLockoutSeconds > 0) {
+          throw new Error(getLockoutErrorCode(remainingLockoutSeconds));
+        }
+
         const valid = await bcrypt.compare(
           parsed.data.password,
           user.passwordHash,
         );
         if (!valid) {
+          const nextFailedAttempts = user.failedLoginAttempts + 1;
+
+          if (nextFailedAttempts >= LOGIN_MAX_ATTEMPTS) {
+            const nextLockoutLevel = user.loginLockoutLevel + 1;
+            const lockoutSeconds = resolveLockoutDurationSeconds(nextLockoutLevel);
+            const lockoutUntil = new Date(now.getTime() + lockoutSeconds * 1000);
+
+            await db.user.update({
+              where: { id: user.id },
+              data: {
+                failedLoginAttempts: 0,
+                loginLockoutUntil: lockoutUntil,
+                loginLockoutLevel: nextLockoutLevel,
+              },
+            });
+
+            throw new Error(getLockoutErrorCode(lockoutSeconds));
+          }
+
+          await db.user.update({
+            where: { id: user.id },
+            data: {
+              failedLoginAttempts: nextFailedAttempts,
+            },
+          });
+
           return null;
+        }
+
+        if (
+          user.failedLoginAttempts > 0 ||
+          user.loginLockoutUntil !== null ||
+          user.loginLockoutLevel > 0
+        ) {
+          await db.user.update({
+            where: { id: user.id },
+            data: {
+              failedLoginAttempts: 0,
+              loginLockoutUntil: null,
+              loginLockoutLevel: 0,
+            },
+          });
         }
 
         if (!user.isEmailVerified) {

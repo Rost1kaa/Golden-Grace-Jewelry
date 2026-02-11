@@ -139,3 +139,71 @@ Supabase + Vercel note:
 ## Deployment
 
 See full step-by-step guide in `DEPLOYMENT.md` (GitHub + Vercel + custom domain/Freenom + DNS + production checklist).
+
+---
+
+## ქართული ვერსია (დეტალური აღწერა)
+
+ეს პროექტი არის **fullstack ონლაინ საიუველირო მაღაზია** (`Golden Grace`), რომელიც აწყობილია `Next.js 14 App Router`-ზე. პროექტი არ არის მხოლოდ სტატიკური ლენდინგი; მას აქვს რეალური backend, მონაცემთა ბაზა, აუთენთიფიკაცია, გადახდები, ადმინისტრირების პანელი და ელფოსტის ფლოები.
+
+### რაზეა აწყობილი
+
+- `Next.js 14` + `TypeScript`
+- `Tailwind CSS` (UI სტილიზაცია)
+- `Prisma + PostgreSQL` (მონაცემთა ბაზის ფენა)
+- `NextAuth (Credentials + JWT session)` (ლოგინი/როლები)
+- `Stripe` (Checkout + Webhooks + Card methods)
+- `Nodemailer/Brevo SMTP` (ვერიფიკაცია, პაროლის აღდგენა, contact)
+- `Cloudinary` (ადმინიდან სურათების ატვირთვა)
+- `next-intl` (`en` / `ka`) და locale-cookie
+- `Zustand` (კალათა client-side persist-ით)
+
+### არქიტექტურა
+
+- `app/` შეიცავს App Router გვერდებს, layout-ებს და `app/api/*` route handler-ებს.
+- `components/` შეიცავს UI/feature კომპონენტებს (server და client ნაწილებს).
+- `lib/` არის ბიზნეს-ლოგიკა: auth, db, orders, stripe, mail, validators, analytics.
+- `prisma/` შეიცავს schema-ს და seed-ს.
+- `messages/` არის ლოკალიზაციის json ფაილები (`en.json`, `ka.json`).
+- `store/` შეიცავს Zustand store-ს (კალათა ინახება `localStorage`-ში).
+
+### სტატიკურია თუ დინამიკური
+
+პროექტი არის **ძირითადად დინამიკური SSR აპი**.
+
+- `npm run build` შედეგით, route-ების დიდი ნაწილი არის `ƒ Dynamic` (server-rendered on demand).
+- სტატიკურად პრერენდერდება მხოლოდ `○ /robots.txt` და `○ /sitemap.xml`.
+- ამიტომ ეს არ არის `next export` ტიპის pure-static საიტი; სჭირდება Node runtime და გარემოს ცვლადები.
+
+### ძირითადი ფუნქციონალი
+
+- პროდუქტის კატალოგი, კატეგორიები, ფილტრები, ძებნა, ფასდაკლებები.
+- პროდუქტის დეტალური გვერდი, რაოდენობის არჩევა, კალათაში დამატება.
+- Checkout ფლოი `Stripe Checkout`-ზე.
+- შეკვეთის სტატუსების დამუშავება webhook-ით (`PENDING/PAID/CANCELLED`) და stock განახლება ტრანზაქციით.
+- მომხმარებლის კაბინეტი: პროფილი, მისამართები, პაროლის შეცვლა, გადახდის ბარათები, შეკვეთები.
+- ავტორიზაცია + ვერიფიკაცია: რეგისტრაცია, 6-ნიშნა email OTP, forgot/reset password.
+- ადმინ პანელი: პროდუქტები, შეკვეთები, კატეგორიები, მომხმარებლები, analytics, settings.
+
+### უსაფრთხოება და წვდომა
+
+- `middleware.ts` იცავს `/admin/*` და `/account/*` როუტებს.
+- `/admin` ითხოვს `ADMIN` როლს.
+- ყველა account/admin API endpoint ამოწმებს სესიას.
+- პაროლები ინახება `bcrypt` hash-ით.
+- reset-token/verification-code ინახება hash-ით და ვადაგასვლით.
+
+### API ფენა
+
+პროექტში არის მრავალ endpoint-იანი API ფენა `app/api/*` ქვეშ (auth, account, admin, checkout, webhook, contact, locale, cloudinary signature). ეს backend ნაწილს სრულად ამავე პროექტში ამუშავებს.
+
+### Deployment-ისთვის რა არის საჭირო
+
+- Database (`DATABASE_URL`)
+- Auth env-ები (`NEXTAUTH_SECRET`, `NEXTAUTH_URL`)
+- Stripe keys/webhook secret
+- SMTP კონფიგურაცია
+- Cloudinary credentials
+- `NEXT_PUBLIC_SITE_URL`
+
+დეტალური დეფლოის ინსტრუქცია არის `DEPLOYMENT.md`-ში.

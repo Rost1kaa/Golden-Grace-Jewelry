@@ -37,6 +37,9 @@ Add these:
 - `NEXTAUTH_SECRET`
 - `NEXTAUTH_URL`
 - `NEXT_PUBLIC_SITE_URL`
+- `AUTH_LOGIN_MAX_ATTEMPTS` (e.g. `5`)
+- `AUTH_LOGIN_LOCKOUT_BASE_SECONDS` (e.g. `30`)
+- `AUTH_LOGIN_LOCKOUT_MAX_SECONDS` (e.g. `900`)
 - `ADMIN_EMAIL` (optional)
 - `SMTP_HOST` (`smtp-relay.brevo.com`)
 - `SMTP_PORT` (`587`)
@@ -61,6 +64,8 @@ For production domain `<your-domain.com>`:
 
 - `NEXTAUTH_URL=https://<your-domain.com>`
 - `NEXT_PUBLIC_SITE_URL=https://<your-domain.com>`
+
+Login lockout behavior defaults to `5` failed attempts, with escalating lock durations from `30s` up to the configured max.
 
 ## 4) Database schema in production
 

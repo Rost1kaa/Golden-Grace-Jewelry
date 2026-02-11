@@ -2,6 +2,11 @@ export const env = {
   DATABASE_URL: process.env.DATABASE_URL ?? "",
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? "",
   NEXTAUTH_URL: process.env.NEXTAUTH_URL ?? "",
+  AUTH_LOGIN_MAX_ATTEMPTS: process.env.AUTH_LOGIN_MAX_ATTEMPTS ?? "",
+  AUTH_LOGIN_LOCKOUT_BASE_SECONDS:
+    process.env.AUTH_LOGIN_LOCKOUT_BASE_SECONDS ?? "",
+  AUTH_LOGIN_LOCKOUT_MAX_SECONDS:
+    process.env.AUTH_LOGIN_LOCKOUT_MAX_SECONDS ?? "",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",
   SMTP_HOST: process.env.SMTP_HOST ?? "",
   SMTP_PORT: process.env.SMTP_PORT ?? "",

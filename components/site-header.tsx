@@ -7,6 +7,7 @@ import { getAuthSession } from "@/lib/auth";
 
 import { CartCount } from "@/components/cart-count";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { MobileHeaderMenu } from "@/components/mobile-header-menu";
 import { NavIconButton } from "@/components/nav-icon-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
@@ -54,24 +55,13 @@ export async function SiteHeader() {
             <ShoppingCart className="h-5 w-5" />
             <CartCount className="absolute -right-1 -top-1 min-w-4 px-1 py-0 text-[9px] sm:min-w-[18px] sm:text-[10px]" />
           </NavIconButton>
-          <UserMenu isAuthenticated={isLoggedIn} isAdmin={isAdmin} />
-          <LanguageSwitcher />
-          <ThemeToggle />
+          <div className="hidden items-center gap-1.5 md:flex md:gap-2">
+            <UserMenu isAuthenticated={isLoggedIn} isAdmin={isAdmin} />
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
+          <MobileHeaderMenu links={navLinks} isAuthenticated={isLoggedIn} isAdmin={isAdmin} adminLabel={t("admin")} />
         </div>
-      </div>
-      <div className="border-t md:hidden">
-        <nav className="mx-auto flex w-full max-w-7xl items-center gap-1.5 overflow-x-auto px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
-          {navLinks.map((item) => (
-            <Link key={item.href} href={item.href} className="whitespace-nowrap rounded-md px-2 py-1 hover:bg-muted">
-              {item.label}
-            </Link>
-          ))}
-          {isAdmin ? (
-            <Link href="/admin" className="whitespace-nowrap rounded-md px-2 py-1 hover:bg-muted">
-              {t("admin")}
-            </Link>
-          ) : null}
-        </nav>
       </div>
     </header>
   );

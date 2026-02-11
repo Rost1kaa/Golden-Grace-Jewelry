@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { getServerSession, type AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -52,6 +52,80 @@ function getRemainingLockoutSeconds(lockoutUntil: Date | null, now: Date) {
 
 function getLockoutErrorCode(seconds: number) {
   return `LOGIN_LOCKED_${Math.max(1, Math.ceil(seconds))}`;
+}
+
+type LoginUserRecord = {
+  id: string;
+  email: string;
+  passwordHash: string;
+  role: Role;
+  isEmailVerified: boolean;
+  failedLoginAttempts: number;
+  loginLockoutUntil: Date | null;
+  loginLockoutLevel: number;
+  hasLockoutFields: boolean;
+};
+
+function isMissingColumnError(error: unknown) {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2022"
+  );
+}
+
+async function findUserForLogin(email: string): Promise<LoginUserRecord | null> {
+  try {
+    const user = await db.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+        role: true,
+        isEmailVerified: true,
+        failedLoginAttempts: true,
+        loginLockoutUntil: true,
+        loginLockoutLevel: true,
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return {
+      ...user,
+      hasLockoutFields: true,
+    };
+  } catch (error) {
+    if (!isMissingColumnError(error)) {
+      throw error;
+    }
+
+    // Backward-compatibility for databases that are missing lockout columns.
+    const fallbackUser = await db.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+        role: true,
+        isEmailVerified: true,
+      },
+    });
+
+    if (!fallbackUser) {
+      return null;
+    }
+
+    return {
+      ...fallbackUser,
+      failedLoginAttempts: 0,
+      loginLockoutUntil: null,
+      loginLockoutLevel: 0,
+      hasLockoutFields: false,
+    };
+  }
 }
 
 export const authOptions: AuthOptions = {
@@ -113,20 +187,21 @@ export const authOptions: AuthOptions = {
           return null;
         }
 
-        const user = await db.user.findUnique({
-          where: { email },
-        });
+        const user = await findUserForLogin(email);
         if (!user) {
           return null;
         }
 
         const now = new Date();
-        const remainingLockoutSeconds = getRemainingLockoutSeconds(
-          user.loginLockoutUntil,
-          now,
-        );
-        if (remainingLockoutSeconds > 0) {
-          throw new Error(getLockoutErrorCode(remainingLockoutSeconds));
+
+        if (user.hasLockoutFields) {
+          const remainingLockoutSeconds = getRemainingLockoutSeconds(
+            user.loginLockoutUntil,
+            now,
+          );
+          if (remainingLockoutSeconds > 0) {
+            throw new Error(getLockoutErrorCode(remainingLockoutSeconds));
+          }
         }
 
         const valid = await bcrypt.compare(
@@ -134,6 +209,10 @@ export const authOptions: AuthOptions = {
           user.passwordHash,
         );
         if (!valid) {
+          if (!user.hasLockoutFields) {
+            return null;
+          }
+
           const nextFailedAttempts = user.failedLoginAttempts + 1;
 
           if (nextFailedAttempts >= LOGIN_MAX_ATTEMPTS) {
@@ -164,9 +243,12 @@ export const authOptions: AuthOptions = {
         }
 
         if (
-          user.failedLoginAttempts > 0 ||
-          user.loginLockoutUntil !== null ||
-          user.loginLockoutLevel > 0
+          user.hasLockoutFields &&
+          (
+            user.failedLoginAttempts > 0 ||
+            user.loginLockoutUntil !== null ||
+            user.loginLockoutLevel > 0
+          )
         ) {
           await db.user.update({
             where: { id: user.id },
@@ -193,7 +275,12 @@ export const authOptions: AuthOptions = {
   callbacks: {
     async signIn({ user }) {
       if (user.id && user.email) {
-        await linkOrdersToUserByEmail(user.id, user.email);
+        try {
+          await linkOrdersToUserByEmail(user.id, user.email);
+        } catch (error) {
+          // Do not block login if linking guest orders fails.
+          console.error("Failed to link guest orders on sign in", error);
+        }
       }
       return true;
     },

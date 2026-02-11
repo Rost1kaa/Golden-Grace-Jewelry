@@ -59,39 +59,43 @@ export function LoginForm({ callbackUrl, status }: Props) {
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-      callbackUrl: safeCallbackUrl ?? "/account",
-    });
-
-    if (!result || result.error) {
-      setLoading(false);
-      setError(resolveSignInError(result?.error));
-      return;
-    }
-
     try {
-      const sessionResponse = await fetch("/api/auth/session");
-      const session = (await sessionResponse.json()) as SessionResponse;
-      const role = session.user?.role;
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+        callbackUrl: safeCallbackUrl ?? "/account",
+      });
 
-      const destination =
-        role === "ADMIN"
-          ? safeCallbackUrl
-            ? safeCallbackUrl
-            : "/admin"
-          : safeCallbackUrl && !safeCallbackUrl.startsWith("/admin")
-            ? safeCallbackUrl
-            : "/account";
+      if (!result || result.error) {
+        setError(resolveSignInError(result?.error));
+        return;
+      }
 
-      router.replace(destination);
-      router.refresh();
-    } catch (sessionError) {
-      console.error(sessionError);
-      router.replace("/account");
-      router.refresh();
+      try {
+        const sessionResponse = await fetch("/api/auth/session");
+        const session = (await sessionResponse.json()) as SessionResponse;
+        const role = session.user?.role;
+
+        const destination =
+          role === "ADMIN"
+            ? safeCallbackUrl
+              ? safeCallbackUrl
+              : "/admin"
+            : safeCallbackUrl && !safeCallbackUrl.startsWith("/admin")
+              ? safeCallbackUrl
+              : "/account";
+
+        router.replace(destination);
+        router.refresh();
+      } catch (sessionError) {
+        console.error(sessionError);
+        router.replace("/account");
+        router.refresh();
+      }
+    } catch (signInError) {
+      console.error(signInError);
+      setError(t("invalidCredentials"));
     } finally {
       setLoading(false);
     }

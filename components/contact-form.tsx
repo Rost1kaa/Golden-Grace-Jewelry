@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { getCsrfToken } from "@/lib/csrf-client";
 import { contactSchema } from "@/lib/schemas/contact";
 
 type FieldErrors = Partial<Record<"name" | "email" | "subject" | "message", string>>;
@@ -11,6 +12,7 @@ type FieldErrors = Partial<Record<"name" | "email" | "subject" | "message", stri
 type ContactResponse = {
   ok?: boolean;
   code?: string;
+  message?: string;
 };
 
 export function ContactForm() {
@@ -62,14 +64,23 @@ export function ContactForm() {
 
     setLoading(true);
     try {
+      const csrfToken = await getCsrfToken(true);
+      if (!csrfToken) {
+        setGeneralError(t("sendFailed"));
+        return;
+      }
+
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
+        },
         body: JSON.stringify(payload),
       });
-      const result = (await response.json()) as ContactResponse;
-      if (!response.ok || !result.ok) {
-        setGeneralError(translateCode(result.code));
+      const result = (await response.json().catch(() => null)) as ContactResponse | null;
+      if (!response.ok || !result?.ok) {
+        setGeneralError(result?.message ?? translateCode(result?.code));
         return;
       }
 

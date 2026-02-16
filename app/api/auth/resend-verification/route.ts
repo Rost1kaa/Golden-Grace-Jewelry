@@ -1,16 +1,33 @@
 import { NextResponse } from "next/server";
 
 import { normalizeEmail } from "@/lib/auth-security";
+import { validateCsrfRequest } from "@/lib/csrf";
 import { db } from "@/lib/db";
 import { sendVerificationCode } from "@/lib/email-verification";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { resolveRequestLocale } from "@/lib/request-locale";
 import { resendVerificationCodeSchema } from "@/lib/schemas/auth";
+import { createInvalidRequestResponse, createRateLimitResponse } from "@/lib/security-responses";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
+    if (!validateCsrfRequest(request)) {
+      return createInvalidRequestResponse(request);
+    }
+
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const limitResult = await checkRateLimit({
+      request,
+      scope: "auth-resend-verification",
+      email: typeof body?.email === "string" ? normalizeEmail(body.email) : null,
+    });
+
+    if (!limitResult.success) {
+      return createRateLimitResponse(request, limitResult.retryAfterSec);
+    }
+
     const parsed = resendVerificationCodeSchema.safeParse(body);
 
     if (!parsed.success) {

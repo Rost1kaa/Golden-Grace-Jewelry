@@ -6,12 +6,14 @@ import { useState } from "react";
 
 import { PasswordInput } from "@/components/password-input";
 import { PasswordStrength } from "@/components/password-strength";
+import { getCsrfToken } from "@/lib/csrf-client";
 import { resetPasswordSchema } from "@/lib/schemas/auth";
 
 type ResetPasswordResponse = {
   ok?: boolean;
   code?: string;
   error?: string;
+  message?: string;
 };
 
 type Props = {
@@ -65,9 +67,21 @@ export function ResetPasswordForm({ token }: Props) {
 
     setLoading(true);
     try {
+      const csrfToken = await getCsrfToken(true);
+      if (!csrfToken) {
+        setStatus({
+          type: "error",
+          message: t("resetPasswordFailed"),
+        });
+        return;
+      }
+
       const response = await fetch("/api/auth/reset-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
+        },
         body: JSON.stringify(parsed.data),
       });
 
@@ -75,7 +89,7 @@ export function ResetPasswordForm({ token }: Props) {
       if (!response.ok || !json?.ok) {
         setStatus({
           type: "error",
-          message: resolveError(json?.code ?? json?.error),
+          message: json?.message ?? resolveError(json?.code ?? json?.error),
         });
         return;
       }

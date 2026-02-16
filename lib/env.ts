@@ -7,6 +7,8 @@ export const env = {
     process.env.AUTH_LOGIN_LOCKOUT_BASE_SECONDS ?? "",
   AUTH_LOGIN_LOCKOUT_MAX_SECONDS:
     process.env.AUTH_LOGIN_LOCKOUT_MAX_SECONDS ?? "",
+  UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL ?? "",
+  UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN ?? "",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",
   SMTP_HOST: process.env.SMTP_HOST ?? "",
   SMTP_PORT: process.env.SMTP_PORT ?? "",

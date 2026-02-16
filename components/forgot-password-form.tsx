@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { getCsrfToken } from "@/lib/csrf-client";
 import { forgotPasswordSchema } from "@/lib/schemas/auth";
 
 type ForgotPasswordResponse = {
   ok?: boolean;
   code?: string;
+  message?: string;
 };
 
 export function ForgotPasswordForm() {
@@ -45,9 +47,21 @@ export function ForgotPasswordForm() {
 
     setLoading(true);
     try {
+      const csrfToken = await getCsrfToken(true);
+      if (!csrfToken) {
+        setStatus({
+          type: "error",
+          message: t("forgotPasswordRequestFailed"),
+        });
+        return;
+      }
+
       const response = await fetch("/api/auth/forgot-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
+        },
         body: JSON.stringify(parsed.data),
       });
 
@@ -55,7 +69,7 @@ export function ForgotPasswordForm() {
       if (!response.ok) {
         setStatus({
           type: "error",
-          message: resolveError(result?.code),
+          message: result?.message ?? resolveError(result?.code),
         });
         return;
       }

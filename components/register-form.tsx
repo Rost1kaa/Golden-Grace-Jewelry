@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { PasswordInput } from "@/components/password-input";
 import { PasswordStrength } from "@/components/password-strength";
+import { getCsrfToken } from "@/lib/csrf-client";
 import { registerSchema } from "@/lib/schemas/auth";
 
 type Props = {
@@ -18,6 +19,7 @@ type RegisterResponse = {
   error?: string;
   code?: string;
   email?: string;
+  message?: string;
 };
 
 function isSafePath(value?: string) {
@@ -67,15 +69,24 @@ export function RegisterForm({ callbackUrl }: Props) {
 
     setLoading(true);
     try {
+      const csrfToken = await getCsrfToken(true);
+      if (!csrfToken) {
+        setError(t("registerFailed"));
+        return;
+      }
+
       const response = await fetch("/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
+        },
         body: JSON.stringify(payload),
       });
 
-      const result = (await response.json()) as RegisterResponse;
-      if (!response.ok || !result.ok) {
-        setError(translateCode(result.code));
+      const result = (await response.json().catch(() => null)) as RegisterResponse | null;
+      if (!response.ok || !result?.ok) {
+        setError(result?.message ?? translateCode(result?.code));
         return;
       }
 

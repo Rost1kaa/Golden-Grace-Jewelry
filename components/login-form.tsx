@@ -21,6 +21,14 @@ function isSafePath(value?: string) {
   return Boolean(value && value.startsWith("/") && !value.startsWith("//"));
 }
 
+function getRateLimitMessage() {
+  if (typeof navigator !== "undefined" && navigator.language.toLowerCase().includes("ka")) {
+    return "ძალიან ბევრი მცდელობაა. სცადეთ მოგვიანებით.";
+  }
+
+  return "Too many attempts. Please try again later.";
+}
+
 export function LoginForm({ callbackUrl, status }: Props) {
   const t = useTranslations("auth");
   const router = useRouter();
@@ -37,6 +45,9 @@ export function LoginForm({ callbackUrl, status }: Props) {
 
   function resolveSignInError(errorCode?: string | null) {
     const normalizedError = errorCode ? decodeURIComponent(errorCode) : "";
+    if (normalizedError.includes("RATE_LIMITED") || normalizedError.includes("rateLimited")) {
+      return getRateLimitMessage();
+    }
     if (normalizedError.includes("EMAIL_NOT_VERIFIED")) {
       return t("emailNotVerified");
     }

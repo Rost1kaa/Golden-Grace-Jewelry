@@ -1,13 +1,30 @@
 import { NextResponse } from "next/server";
 
+import { validateCsrfRequest } from "@/lib/csrf";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { sendContactEmail } from "@/lib/mailer";
 import { contactSchema } from "@/lib/schemas/contact";
+import { createInvalidRequestResponse, createRateLimitResponse } from "@/lib/security-responses";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    if (!validateCsrfRequest(request)) {
+      return createInvalidRequestResponse(request);
+    }
+
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const limitResult = await checkRateLimit({
+      request,
+      scope: "contact",
+      email: typeof body?.email === "string" ? body.email.trim().toLowerCase() : null,
+    });
+
+    if (!limitResult.success) {
+      return createRateLimitResponse(request, limitResult.retryAfterSec);
+    }
+
     const parsed = contactSchema.safeParse(body);
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];

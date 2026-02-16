@@ -106,10 +106,25 @@ Required in most environments:
 - `CLOUDINARY_CLOUD_NAME`
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
 
 Optional:
 
 - `ADMIN_EMAIL`
+
+## Environment Variables on Vercel
+
+1. Open Vercel project settings -> `Environment Variables`.
+2. Add all required variables from `.env.example`, including:
+   - Auth: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`
+   - Database: `DATABASE_URL`
+   - Security/rate-limit: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
+   - Mail, Stripe, Cloudinary values
+3. Set values for the correct environments (`Production`, `Preview`, `Development` as needed).
+4. Redeploy after updates so the new values are applied.
+
+If any secret is leaked, rotate it immediately in the source provider and update the new value in Vercel before redeploying.
 
 Supabase + Vercel note:
 

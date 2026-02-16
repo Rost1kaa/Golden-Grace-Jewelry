@@ -1,17 +1,34 @@
 import { NextResponse } from "next/server";
 
 import { generatePasswordResetToken, hashSecretValue, normalizeEmail } from "@/lib/auth-security";
+import { validateCsrfRequest } from "@/lib/csrf";
 import { db } from "@/lib/db";
 import { sendPasswordResetEmail } from "@/lib/mailer";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { resolveRequestLocale } from "@/lib/request-locale";
 import { forgotPasswordSchema } from "@/lib/schemas/auth";
+import { createInvalidRequestResponse, createRateLimitResponse } from "@/lib/security-responses";
 import { getPublicSiteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
+    if (!validateCsrfRequest(request)) {
+      return createInvalidRequestResponse(request);
+    }
+
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const limitResult = await checkRateLimit({
+      request,
+      scope: "auth-forgot-password",
+      email: typeof body?.email === "string" ? normalizeEmail(body.email) : null,
+    });
+
+    if (!limitResult.success) {
+      return createRateLimitResponse(request, limitResult.retryAfterSec);
+    }
+
     const parsed = forgotPasswordSchema.safeParse(body);
 
     if (!parsed.success) {

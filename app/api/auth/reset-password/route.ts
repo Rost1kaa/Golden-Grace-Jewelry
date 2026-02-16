@@ -2,11 +2,29 @@ import bcrypt from "bcrypt";
 import { NextResponse } from "next/server";
 
 import { hashSecretValue } from "@/lib/auth-security";
+import { validateCsrfRequest } from "@/lib/csrf";
 import { db } from "@/lib/db";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { resetPasswordSchema } from "@/lib/schemas/auth";
+import { createInvalidRequestResponse, createRateLimitResponse } from "@/lib/security-responses";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
+    if (!validateCsrfRequest(request)) {
+      return createInvalidRequestResponse(request);
+    }
+
+    const limitResult = await checkRateLimit({
+      request,
+      scope: "auth-reset-password",
+    });
+
+    if (!limitResult.success) {
+      return createRateLimitResponse(request, limitResult.retryAfterSec);
+    }
+
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const parsed = resetPasswordSchema.safeParse(body);
 

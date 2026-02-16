@@ -1,19 +1,29 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
+
+import { getCsrfToken } from "@/lib/csrf-client";
 
 type Props = {
   email: string;
   callbackUrl?: string;
 };
 
-type SessionResponse = {
-  user?: {
-    role?: "ADMIN" | "USER";
-  };
+type VerifyEmailResponse = {
+  ok?: boolean;
+  code?: string;
+  error?: string;
+  message?: string;
+};
+
+type ResendVerificationResponse = {
+  ok?: boolean;
+  code?: string;
+  error?: string;
+  retryAfterSec?: number;
+  message?: string;
 };
 
 function isSafePath(value?: string) {
@@ -53,14 +63,13 @@ export function VerifyEmailForm({ email, callbackUrl }: Props) {
     return () => window.clearInterval(timer);
   }, [cooldownTarget]);
 
-  function resolveVerifyError(errorCode?: string | null) {
-    const normalizedError = errorCode ? decodeURIComponent(errorCode) : "";
-    if (normalizedError.includes("INVALID_OR_EXPIRED_VERIFICATION_CODE")) {
-      return t("invalidOrExpiredVerificationCode");
-    }
-    if (normalizedError.includes("EMAIL_ALREADY_VERIFIED")) {
+  function resolveVerifyError(codeOrError?: string | null) {
+    const normalized = codeOrError ? decodeURIComponent(codeOrError) : "";
+
+    if (normalized.includes("emailAlreadyVerified") || normalized.includes("EMAIL_ALREADY_VERIFIED")) {
       return t("emailAlreadyVerified");
     }
+
     return t("invalidOrExpiredVerificationCode");
   }
 
@@ -78,32 +87,46 @@ export function VerifyEmailForm({ email, callbackUrl }: Props) {
 
     setVerifying(true);
     try {
-      const result = await signIn("credentials", {
-        email,
-        verificationCode: code,
-        redirect: false,
-      });
-
-      if (!result || result.error) {
+      const csrfToken = await getCsrfToken(true);
+      if (!csrfToken) {
         setStatus({
           type: "error",
-          message: resolveVerifyError(result?.error),
+          message: t("invalidOrExpiredVerificationCode"),
         });
         return;
       }
 
-      const sessionResponse = await fetch("/api/auth/session");
-      const session = (await sessionResponse.json()) as SessionResponse;
-      const role = session.user?.role;
+      const response = await fetch("/api/auth/verify-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
+        },
+        body: JSON.stringify({
+          email,
+          code,
+        }),
+      });
 
-      const destination =
-        role === "ADMIN"
-          ? safeCallbackUrl ?? "/admin"
-          : safeCallbackUrl && !safeCallbackUrl.startsWith("/admin")
-            ? safeCallbackUrl
-            : "/account";
+      const result = (await response.json().catch(() => null)) as VerifyEmailResponse | null;
 
-      router.replace(destination);
+      if (!response.ok || !result?.ok) {
+        setStatus({
+          type: "error",
+          message: result?.message ?? resolveVerifyError(result?.code ?? result?.error),
+        });
+        return;
+      }
+
+      const searchParams = new URLSearchParams({
+        status: "verified",
+      });
+
+      if (safeCallbackUrl) {
+        searchParams.set("callbackUrl", safeCallbackUrl);
+      }
+
+      router.replace(`/login?${searchParams.toString()}`);
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -121,22 +144,25 @@ export function VerifyEmailForm({ email, callbackUrl }: Props) {
     setResending(true);
 
     try {
+      const csrfToken = await getCsrfToken(true);
+      if (!csrfToken) {
+        setStatus({
+          type: "error",
+          message: t("resendCodeFailed"),
+        });
+        return;
+      }
+
       const response = await fetch("/api/auth/resend-verification", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-csrf-token": csrfToken,
         },
         body: JSON.stringify({ email }),
       });
 
-      const json = (await response.json().catch(() => null)) as
-        | {
-            ok?: boolean;
-            code?: string;
-            error?: string;
-            retryAfterSec?: number;
-          }
-        | null;
+      const json = (await response.json().catch(() => null)) as ResendVerificationResponse | null;
 
       if (!response.ok) {
         if (json?.error === "VERIFICATION_CODE_COOLDOWN" || json?.code === "verificationCodeCooldown") {
@@ -148,7 +174,7 @@ export function VerifyEmailForm({ email, callbackUrl }: Props) {
 
         setStatus({
           type: "error",
-          message: t("resendCodeFailed"),
+          message: json?.message ?? t("resendCodeFailed"),
         });
         return;
       }
